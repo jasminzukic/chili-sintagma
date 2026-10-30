@@ -7,10 +7,10 @@
 		"build-report": "npx shadow-cljs run shadow.cljs.build-report app target/build-report.html"
 	},
 	"dependencies": {
-		"react": "17.0.2",
-		"react-dom": "17.0.2"
+		"react": "19.2.3",
+		"react-dom": "19.2.3"
 	},
 	"devDependencies": {
-		"shadow-cljs": "3.4.6"
+		"shadow-cljs": "3.5.8"
 	}
 }

@@ -1,6 +1,8 @@
 /target
 /classes
 /checkouts
+/node_modules
+/resources/public/js
 profiles.clj
 pom.xml
 pom.xml.asc
@@ -9,7 +11,8 @@ pom.xml.asc
 /.lein-*
 /.nrepl-port
 /.prepl-port
+/.clj-kondo
+/.lsp
+/.shadow-cljs
 .hgignore
 .hg/
-.clj-kondo/
-.lsp/

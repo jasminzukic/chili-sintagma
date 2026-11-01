@@ -1,6 +1,6 @@
-(ns chilli-sintagme.core-test
+(ns chilli-sintagma.core-test
   (:require [clojure.test :refer :all]
-            [chilli-sintagme.core :refer :all]))
+            [chilli-sintagma.core :refer :all]))
 
 (deftest a-test
   (testing "FIXME, I fail."

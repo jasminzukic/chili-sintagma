@@ -3,7 +3,18 @@
   :url "http://example.com/FIXME"
   :license {:name "AGPL-3.0 OR AGPL-3.0-or-later"
             :url "https://www.gnu.org/licenses/agpl-3.0.en.html"}
-  :dependencies [[org.clojure/clojure "1.13.0-alpha10"]]
+  :dependencies [;; basic
+                 [org.clojure/clojure "1.13.0-alpha10"]
+                 [environ "1.2.0"]
+                 ;; database
+                 [org.postgresql/postgresql "42.7.14"]
+                 [com.github.seancorfield/next.jdbc "1.4.72"]
+                 [com.zaxxer/HikariCP "7.1.0"]
+                 ;; http server
+                 [ring/ring-core "1.15.6"]
+                 [ring/ring-jetty-adapter "1.15.6"]
+                 [metosin/reitit "0.11.0"]
+                 [metosin/muuntaja "0.6.12"]]
   :source-paths ["src/clj"]
   :test-paths ["test/clj"]
   :repl-options {:init-ns chilli-sintagma.core})

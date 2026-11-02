@@ -1,6 +1,7 @@
-(ns chilli-sintagma.core)
+(ns chilli-sintagma.core
+  (:require [ring.adapter.jetty :as jetty]
+            [chilli-sintagma.handler :as handler]))
 
-(defn foo
-  "I don't do a whole lot."
-  [x]
-  (println x "Hello, World!"))
+(defn -main []
+  (println "Starting server")
+  (jetty/run-jetty #'handler/app {:port 3000 :join? false}))

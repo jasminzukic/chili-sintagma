@@ -15,6 +15,7 @@
                  [ring/ring-jetty-adapter "1.15.6"]
                  [metosin/reitit-ring "0.11.0"]
                  [metosin/muuntaja "0.6.12"]]
+  :plugins [[lein-environ "1.2.0"]]
   :source-paths ["src/clj"]
   :test-paths ["test/clj"]
   :repl-options {:init-ns chilli-sintagma.core})

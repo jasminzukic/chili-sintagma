@@ -18,4 +18,5 @@
   :plugins [[lein-environ "1.2.0"]]
   :source-paths ["src/clj"]
   :test-paths ["test/clj"]
+  :main chilli-sintagma.core
   :repl-options {:init-ns chilli-sintagma.core})

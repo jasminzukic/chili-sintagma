@@ -1,4 +1,4 @@
-(ns chilli-sintagma.views
+(ns chilli-sintagma.views.core
   (:require
    [re-frame.core :as rf]
    [chilli-sintagma.subs :as subs]))

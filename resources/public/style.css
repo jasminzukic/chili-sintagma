@@ -97,3 +97,49 @@ button, input, select {
     font-size: 1rem;
 }
 
+
+/* Lobby */
+
+.lobby-section {
+    margin: 24px 0 28px;
+}
+
+.lobby-label {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+    margin: 0 0 6px;
+}
+
+.new-game-form {
+    display: grid;
+    gap: 16px;
+    text-align: left;
+}
+
+.form-group {
+    display: grid;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--label);
+}
+
+.form-group :is(input, select) {
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    transition: border-color 0.15s;
+}
+
+.form-group :is(input, select):focus {
+    border-color: var(--chilli);
+    outline: 2px solid color-mix(in srgb, var(--chilli) 25%, transparent);
+    outline-offset: 1px;
+}
+

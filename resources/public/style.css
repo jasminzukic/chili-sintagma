@@ -1,8 +1,12 @@
 :root {
     --chilli: #dc2626;
+    --neg-chilli: white;
     --background: #fff9f5;
-    --subtitle: #666;
-    --back: #888;
+    --surface: white;
+    --text-muted: #666;
+    --text-faint: #888;
+    --label: #374151;
+    --border: #d1d5db;
 }
 
 body {
@@ -16,6 +20,10 @@ body {
     margin: 0 auto;
     padding: 32px 16px;
     text-align: center;
+}
+
+button, input, select {
+    font: inherit;
 }
 
 .title-row {
@@ -36,15 +44,14 @@ body {
 }
 
 .subtitle {
-    color: var(--subtitle);
+    color: var(--text-muted);
     margin: 12px 0 32px;
 }
 
 .menu {
-    display: flex;
-    flex-direction: column;
+    display: grid;
     gap: 12px;
-    align-items: center;
+    justify-items: center;
 }
 
 .menu-btn {
@@ -58,23 +65,35 @@ body {
     transition: opacity 0.15s;
 }
 
-.menu-btn:active, .menu-btn:hover {
+.menu-btn:active {
     opacity: 0.8;
+}
+
+@media (hover: hover) {
+    .menu-btn:hover {
+        opacity: 0.8;
+    }
+}
+
+.menu-btn:focus-visible {
+    outline: 2px solid var(--chilli);
+    outline-offset: 3px;
 }
 
 .menu-btn--primary {
     background: var(--chilli);
-    color: white;
+    color: var(--neg-chilli);
 }
 
 .menu-btn--secondary {
-    background: white;
+    background: var(--neg-chilli);
     color: var(--chilli);
 }
 
 .menu-btn--ghost {
     background: none;
     border: none;
-    color: var(--back);
+    color: var(--text-faint);
     font-size: 1rem;
 }
+

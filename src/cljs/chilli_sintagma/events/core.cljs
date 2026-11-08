@@ -1,4 +1,4 @@
-(ns chilli-sintagma.events
+(ns chilli-sintagma.events.core
   (:require
    [re-frame.core :as re-frame]
    [chilli-sintagma.db :as db]))

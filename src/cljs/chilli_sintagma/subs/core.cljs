@@ -1,4 +1,4 @@
-(ns chilli-sintagma.subs
+(ns chilli-sintagma.subs.core
   (:require
    [re-frame.core :as re-frame]))
 

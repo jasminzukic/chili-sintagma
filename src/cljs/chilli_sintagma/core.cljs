@@ -2,7 +2,7 @@
   (:require
    [reagent.dom.client :as rdom]
    [re-frame.core :as re-frame]
-   [chilli-sintagma.events :as events]
+   [chilli-sintagma.events.core :as events]
    [chilli-sintagma.views.core :as views]
    [chilli-sintagma.config :as config]))
 

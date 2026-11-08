@@ -2,6 +2,7 @@
     --chilli: #dc2626;
     --background: #fff9f5;
     --subtitle: #666;
+    --back: #888;
 }
 
 body {
@@ -69,4 +70,11 @@ body {
 .menu-btn--secondary {
     background: white;
     color: var(--chilli);
+}
+
+.menu-btn--ghost {
+    background: none;
+    border: none;
+    color: var(--back);
+    font-size: 1rem;
 }

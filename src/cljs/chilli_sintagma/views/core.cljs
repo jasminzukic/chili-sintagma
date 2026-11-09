@@ -7,14 +7,14 @@
    [chilli-sintagma.views.lobby :as lobby]))
 
 (defn menu-panel []
-  [:div {:class "page"}
+  [:div.page
    [components/title]
-   [:p {:class "subtitle"} "Party game for smart people"]
-   [:nav {:class "menu"}
-    [:button {:class "menu-btn menu-btn--primary"
-              :on-click #(rf/dispatch [::events/set-active-panel :new-game])}
+   [:p.subtitle "Party game for smart people"]
+   [:nav.menu
+    [:button.menu-btn.menu-btn--primary
+     {:on-click #(rf/dispatch [::events/set-active-panel :new-game])}
      "Start new game"]
-    [:button {:class "menu-btn menu-btn--secondary"}
+    [:button.menu-btn.menu-btn--secondary
      "Join game"]]])
 
 (defn main-panel []

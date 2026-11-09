@@ -7,7 +7,7 @@
 
 (defn- combo-field [{:keys [combo-amount custom-combos]}]
   (let [min-val (max 1 (count custom-combos))]
-    [:div {:class "form-group"}
+    [:div.form-group
      [:label {:for "combo-count"} "Total number of syntagmas"]
      [:input {:id        "combo-count"
               :type      "number"
@@ -19,12 +19,12 @@
 
 (defn new-game-panel []
   (let [game @(rf/subscribe [::subs/game])]
-    [:div {:class "page"}
+    [:div.page
      [components/title]
-     [:div {:class "lobby-section"}
-      [:h2 {:class "lobby-label"} "Game options:"]
-      [:div {:class "new-game-form"}
+     [:div.lobby-section
+      [:h2.lobby-label "Game options:"]
+      [:div.new-game-form
        [combo-field game]]]
-     [:button {:class "menu-btn menu-btn--ghost"
-               :on-click #(rf/dispatch [::events/set-active-panel :menu])}
+     [:button.menu-btn.menu-btn--ghost
+      {:on-click #(rf/dispatch [::events/set-active-panel :menu])}
       "Back"]]))

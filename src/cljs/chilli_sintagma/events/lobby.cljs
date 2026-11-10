@@ -17,7 +17,8 @@
  (fn [db _]
    (let [input (-> (get-in db [:combo-form :combo-input])
                    str/trim
-                   (str/replace #"\s+" " "))
+                   (str/replace #"\s+" " ")
+                   str/lower-case)
          valid-combo? (re-matches #"(?u)\p{L}+ \p{L}+" input)]
      (if valid-combo?
        (let [custom-combo-amount (inc (count (get-in db [:game :custom-combos])))]

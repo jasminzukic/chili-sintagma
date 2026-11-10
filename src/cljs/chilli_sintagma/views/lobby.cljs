@@ -36,6 +36,10 @@
        (str "Custom syntagmas (" added " added)")
        "Add your own custom syntagmas"))])
 
+(def ^:private combo-input-error->message
+  {:invalid "Two words separated by space"
+   :duplicate "This syntagma already exists"})
+
 (defn- custom-combo-list [custom-combos]
   (when (seq custom-combos)
     [:ul.combo-list
@@ -55,8 +59,8 @@
   [:div.form-group
    [custom-combo-field-label custom-combos]
    [custom-combo-input combo-input]
-   (when (= :invalid combo-error)
-     [:p.form-error "Two words separated by space"])
+   (when combo-error
+     [:p.form-error (combo-input-error->message combo-error)])
    [custom-combo-list custom-combos]])
 
 (defn new-game-panel []

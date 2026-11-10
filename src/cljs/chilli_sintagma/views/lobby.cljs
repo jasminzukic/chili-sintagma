@@ -50,7 +50,7 @@
          [:span (str/replace combo #"\S" "•")]
          [:button.combo-list-item__remove
           {:type "button"
-           :aria-label "x"
+           :aria-label (str "Remove syntagma " (inc i))
            :on-click #(rf/dispatch [::lobby-events/remove-custom-combo i])}
           "×"]])
       custom-combos)]))

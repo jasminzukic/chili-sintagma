@@ -51,11 +51,11 @@
           "×"]])
       custom-combos)]))
 
-(defn- custom-combo-field [{:keys [combo-input combo-error?]} custom-combos]
+(defn- custom-combo-field [{:keys [combo-input combo-error]} custom-combos]
   [:div.form-group
    [custom-combo-field-label custom-combos]
    [custom-combo-input combo-input]
-   (when combo-error?
+   (when (= :invalid combo-error)
      [:p.form-error "Two words separated by space"])
    [custom-combo-list custom-combos]])
 

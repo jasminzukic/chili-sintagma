@@ -10,7 +10,7 @@
 (rf/reg-event-db
  ::set-combo-input
  (fn [db [_ value]]
-   (assoc db :combo-form {:combo-input value :combo-error? false})))
+   (assoc db :combo-form {:combo-input value :combo-error nil})))
 
 (rf/reg-event-db
  ::add-custom-combo
@@ -27,8 +27,8 @@
                (assoc-in db [:game :combo-amount] custom-combo-amount)
                db)
              (update-in [:game :custom-combos] conj input)
-             (assoc :combo-form {:combo-input "" :combo-error? false})))
-       (assoc-in db [:combo-form :combo-error?] true)))))
+             (assoc :combo-form {:combo-input "" :combo-error nil})))
+       (assoc-in db [:combo-form :combo-error] :invalid)))))
 
 (rf/reg-event-db
  ::remove-custom-combo

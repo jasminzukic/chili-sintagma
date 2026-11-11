@@ -63,6 +63,18 @@
      [:p.form-error (combo-input-error->message combo-error)])
    [custom-combo-list custom-combos]])
 
+(defn- turn-duration-field [{:keys [turn-duration]}]
+  [:div.form-group
+   [:label {:for "turn-duration"} "Time per round (seconds)"]
+   [:input {:id "turn-duration"
+            :type "number"
+            :min "20"
+            :max "120"
+            :step 1
+            :value turn-duration
+            :on-change #(rf/dispatch [::lobby-events/set-game-field :turn-duration
+                                      (parse-long (.. % -target -value))])}]])
+
 (defn new-game-panel []
   (let [game       @(rf/subscribe [::subs/game])
         combo-form @(rf/subscribe [::subs/combo-form])]
@@ -71,8 +83,9 @@
      [:div.lobby-section
       [:h2.lobby-label "Game options:"]
       [:div.new-game-form
-       [combo-amount-field game]
-       [custom-combo-field combo-form (:custom-combos game)]]]
+       [combo-amount-field  game]
+       [custom-combo-field  combo-form (:custom-combos game)]
+       [turn-duration-field game]]]
      [:button.menu-btn.menu-btn--ghost
       {:on-click #(rf/dispatch [::events/set-active-panel :menu])}
       "Back"]]))

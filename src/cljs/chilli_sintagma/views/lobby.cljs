@@ -86,6 +86,9 @@
        [combo-amount-field  game]
        [custom-combo-field  combo-form (:custom-combos game)]
        [turn-duration-field game]]]
+     [:button.menu-btn.menu-btn--primary
+      {:on-click #(rf/dispatch [::events/create-room])}
+      "Create room"]
      [:button.menu-btn.menu-btn--ghost
       {:on-click #(rf/dispatch [::events/set-active-panel :menu])}
       "Back"]]))

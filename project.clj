@@ -19,4 +19,5 @@
   :source-paths ["src/clj"]
   :test-paths ["test/clj"]
   :main chilli-sintagma.core
-  :repl-options {:init-ns chilli-sintagma.core})
+  :repl-options {:init-ns chilli-sintagma.core}
+  :profiles {:dev [:profiles/dev]})

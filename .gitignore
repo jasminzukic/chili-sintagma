@@ -16,3 +16,4 @@ pom.xml.asc
 /.shadow-cljs
 .hgignore
 .hg/
+.dir-locals.el

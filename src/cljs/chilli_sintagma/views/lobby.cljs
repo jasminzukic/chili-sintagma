@@ -77,16 +77,16 @@
                                       (parse-long (.. % -target -value))])}]])
 
 (defn new-game-panel []
-  (let [game       @(rf/subscribe [::subs/game])
+  (let [settings   @(rf/subscribe [::subs/settings])
         combo-form @(rf/subscribe [::subs/combo-form])]
     [:div.page
      [components/title]
      [:div.lobby-section
       [:h2.lobby-label "Game options:"]
       [:div.new-game-form
-       [combo-amount-field  game]
-       [custom-combo-field  combo-form (:custom-combos game)]
-       [turn-duration-field game]]]
+       [combo-amount-field  settings]
+       [custom-combo-field  combo-form (:custom-combos settings)]
+       [turn-duration-field settings]]]
      [:button.menu-btn.menu-btn--primary
       {:on-click #(rf/dispatch [::events/create-room])}
       "Create room"]

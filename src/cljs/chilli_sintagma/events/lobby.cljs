@@ -5,7 +5,7 @@
 (rf/reg-event-db
  ::set-game-field
  (fn [db [_ field value]]
-   (assoc-in db [:game field] value)))
+   (assoc-in db [:settings field] value)))
 
 (rf/reg-event-db
  ::set-combo-input
@@ -27,19 +27,19 @@
                    str/trim
                    (str/replace #"\s+" " ")
                    str/lower-case)
-         custom-combos (get-in db [:game :custom-combos])]
+         custom-combos (get-in db [:settings :custom-combos])]
      (if-let [error (combo-error input custom-combos)]
        (assoc-in db [:combo-form :combo-error] error)
        (let [custom-combo-amount (inc (count custom-combos))]
-         (-> (if (< (or (get-in db [:game :combo-amount]) 0)
+         (-> (if (< (or (get-in db [:settings :combo-amount]) 0)
                     custom-combo-amount)
-               (assoc-in db [:game :combo-amount] custom-combo-amount)
+               (assoc-in db [:settings :combo-amount] custom-combo-amount)
                db)
-             (update-in [:game :custom-combos] conj input)
+             (update-in [:settings :custom-combos] conj input)
              (assoc :combo-form {:combo-input "" :combo-error nil})))))))
 
 (rf/reg-event-db
  ::remove-custom-combo
  (fn [db [_ idx]]
-   (update-in db [:game :custom-combos]
+   (update-in db [:settings :custom-combos]
               #(vec (keep-indexed (fn [i v] (when (not= i idx) v)) %)))))

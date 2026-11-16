@@ -56,7 +56,7 @@
           "×"]])
       custom-combos)]))
 
-(defn- custom-combo-field [{:keys [combo-input combo-error]} custom-combos]
+(defn- custom-combo-field [combo-input combo-error custom-combos]
   [:div.form-group
    [custom-combo-field-label custom-combos]
    [custom-combo-input combo-input]
@@ -78,14 +78,14 @@
 
 (defn new-game-panel []
   (let [settings   @(rf/subscribe [::subs/settings])
-        combo-form @(rf/subscribe [::subs/combo-form])]
+        {:keys [combo-input combo-error]} @(rf/subscribe [::subs/ui])]
     [:div.page
      [components/title]
      [:div.lobby-section
       [:h2.lobby-label "Game options:"]
       [:div.new-game-form
        [combo-amount-field  settings]
-       [custom-combo-field  combo-form (:custom-combos settings)]
+       [custom-combo-field  combo-input combo-error (:custom-combos settings)]
        [turn-duration-field settings]]]
      [:button.menu-btn.menu-btn--primary
       {:on-click #(rf/dispatch [::events/create-room])}

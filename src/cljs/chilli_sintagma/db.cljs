@@ -5,8 +5,8 @@
 
 (def default-db
   {:active-panel :menu
-   :combo-form {:combo-input ""
-                :combo-error nil}
+   :ui {:combo-input ""
+        :combo-error nil}
    :settings {:combo-amount  20
               :custom-combos []
               :turn-duration 60

@@ -6,8 +6,12 @@
 (def default-db
   {:active-panel :menu
    :ui {:combo-input ""
-        :combo-error nil}
+        :combo-error nil
+        :team-input ""
+        :team-error nil}
    :settings {:combo-amount  20
               :custom-combos []
               :turn-duration 60
-              :language      "en_us"}})
+              :language      "en_us"}
+   :room {:teams         []}
+   :game nil})

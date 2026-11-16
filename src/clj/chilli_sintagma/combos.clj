@@ -1,6 +1,10 @@
 (ns chilli-sintagma.combos
   (:require [chilli-sintagma.db :as db]))
 
+(def max-combo-amount 50)
+(def languages
+  #{"en_us"})
+
 (defn random-combos [language amount]
   (let [query-str
         "SELECT a.word || ' ' || n.word AS combo

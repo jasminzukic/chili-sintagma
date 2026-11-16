@@ -1,4 +1,4 @@
-(ns chilli-sintagma.events.lobby
+(ns chilli-sintagma.events.new-game
   (:require [re-frame.core :as rf]))
 
 (rf/reg-event-db

@@ -4,7 +4,8 @@
    [chilli-sintagma.events.core :as events]
    [chilli-sintagma.subs.core :as subs]
    [chilli-sintagma.views.components :as components]
-   [chilli-sintagma.views.lobby :as lobby]))
+   [chilli-sintagma.views.new-game :as new-game]
+   [chilli-sintagma.views.room :as room]))
 
 (defn menu-panel []
   [:div.page
@@ -21,6 +22,7 @@
   (let [active-panel @(rf/subscribe [::subs/active-panel])]
     (case active-panel
       :menu     [menu-panel]
-      :new-game [lobby/new-game-panel]
+      :new-game [new-game/new-game-panel]
+      :room     [room/room-panel]
       [:div "Unknown panel"])))
 

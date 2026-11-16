@@ -1,19 +1,20 @@
 (ns chilli-sintagma.views.lobby
   (:require [clojure.string :as str]
             [re-frame.core :as rf]
+            [chilli-sintagma.db :as db]
             [chilli-sintagma.events.core :as events]
             [chilli-sintagma.events.lobby :as lobby-events]
             [chilli-sintagma.subs.core :as subs]
             [chilli-sintagma.views.components :as components]))
 
 (defn- combo-amount-field [{:keys [combo-amount custom-combos]}]
-  (let [min-val (max 1 (count custom-combos))]
+  (let [min-val (max db/min-combo-amount (count custom-combos))]
     [:div.form-group
      [:label {:for "combo-count"} "Total number of syntagmas"]
      [:input {:id        "combo-count"
               :type      "number"
               :min       min-val
-              :max       50
+              :max       db/max-combo-amount
               :value     (or combo-amount "")
               :on-change #(rf/dispatch [::lobby-events/set-game-field :combo-amount
                                         (parse-long (.. % -target -value))])}]]))

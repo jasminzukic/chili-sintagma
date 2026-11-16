@@ -7,7 +7,7 @@
          FROM (SELECT id, word, noun_number
                FROM adjectives
                WHERE language = ?
-               ORDER BY RANDOM()
+               ORDER BY random()
                LIMIT ?) a
          CROSS JOIN LATERAL (
            SELECT word FROM nouns

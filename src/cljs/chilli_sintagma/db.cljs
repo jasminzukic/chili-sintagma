@@ -10,8 +10,8 @@
         :team-input ""
         :team-error nil}
    :settings {:combo-amount  20
-              :custom-combos []
               :turn-duration 60
               :language      "en_us"}
-   :room {:teams         []}
+   :room {:custom-combos []
+          :teams         []}
    :game nil})

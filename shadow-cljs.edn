@@ -19,6 +19,7 @@
                 :asset-path "/js/compiled"
                 :modules    {:app {:init-fn chilli-sintagma.core/init}}
                 :devtools   {:loader-mode :script
+                             :watch-dir   "resources/public"
                              :preloads   [day8.re-frame-10x.preload]}
                 :dev
                 {:compiler-options

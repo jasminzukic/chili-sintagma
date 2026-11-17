@@ -15,3 +15,9 @@
    :room {:custom-combos []
           :teams         []}
    :game nil})
+
+(def dev-db
+  {:room {:teams ["chillies" "peppers"]
+          :custom-combos ["red chilli" "bell peppers"]}
+   :settings {:combo-amount 2
+              :turn-duration 10}})

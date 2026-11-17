@@ -25,13 +25,13 @@
 
 (defn- team-list [teams]
   (when (seq teams)
-    [:ul.combo-list
+    [:ul.entry-list
      (map-indexed
       (fn [i team]
         ^{:key i}
-        [:li.combo-list-item
+        [:li.entry-list-item
          [:span team]
-         [:button.combo-list-item__remove
+         [:button.entry-list-item__remove
           {:type "button"
            :aria-label (str "Remove team " (inc i))
            :on-click #(rf/dispatch [::room-events/remove-team i])}
@@ -71,13 +71,13 @@
 
 (defn- custom-combo-list [custom-combos]
   (when (seq custom-combos)
-    [:ul.combo-list
+    [:ul.entry-list
      (map-indexed
       (fn [i combo]
         ^{:key i}
-        [:li.combo-list-item
+        [:li.entry-list-item
          [:span (str/replace combo #"\S" "•")]
-         [:button.combo-list-item__remove
+         [:button.entry-list-item__remove
           {:type "button"
            :aria-label (str "Remove syntagma " (inc i))
            :on-click #(rf/dispatch [::room-events/remove-custom-combo i])}

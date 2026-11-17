@@ -167,7 +167,7 @@ button, input, select {
     font-size: 0.9rem;
 }
 
-.combo-list {
+.entry-list {
     list-style: none;
     margin: 8px 0 0;
     padding: 0;
@@ -175,7 +175,7 @@ button, input, select {
     gap: 4px;
 }
 
-.combo-list-item {
+.entry-list-item {
     background: var(--surface-muted);
     border-radius: 6px;
     padding: 8px 12px;
@@ -187,7 +187,7 @@ button, input, select {
     gap: 8px;
 }
 
-.combo-list-item__remove {
+.entry-list-item__remove {
     background: none;
     border: none;
     cursor: pointer;
@@ -199,14 +199,14 @@ button, input, select {
     transition: color 0.15s;
 }
 
-.combo-list-item__remove:focus-visible {
+.entry-list-item__remove:focus-visible {
     outline: 2px solid var(--chilli);
     outline-offset: 2px;
     border-radius: 4px;
 }
 
 @media (hover: hover) {
-    .combo-list-item__remove:hover {
+    .entry-list-item__remove:hover {
         color: var(--chilli);
     }
 }

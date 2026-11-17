@@ -2,6 +2,48 @@
   (:require [clojure.string :as str]
             [re-frame.core :as rf]))
 
+(defn- remove-at [v i]
+  (into (subvec v 0 i) (subvec v (inc i))))
+
+;; ==== TEAMS ====
+(rf/reg-event-db
+ ::set-team-input
+ (fn [db [_ value]]
+   (update db :ui assoc :team-input value :team-error nil)))
+
+(defn- team-error [team-input teams]
+  (cond
+    (= (count team-input) 0)
+    :blank
+
+    (< 30 (count team-input))
+    :too-long
+
+    (not (re-matches #"(?u)\p{L}+( \p{L}+)*" team-input))
+    :invalid
+
+    (some #(= (str/lower-case team-input) (str/lower-case %)) teams)
+    :duplicate))
+
+(rf/reg-event-db
+ ::add-team
+ (fn [db _]
+   (let [input (-> (get-in db [:ui :team-input])
+                   str/trim
+                   (str/replace #"\s+" " "))
+         teams (get-in db [:room :teams])]
+     (if-let [error (team-error input teams)]
+       (assoc-in db [:ui :team-error] error)
+       (-> db
+           (update-in [:room :teams] conj input)
+           (update :ui assoc :team-input "" :team-error nil))))))
+
+(rf/reg-event-db
+ ::remove-team
+ (fn [db [_ idx]]
+   (update-in db [:room :teams] remove-at idx)))
+
+;; ==== COMBOS ====
 (rf/reg-event-db
  ::set-combo-input
  (fn [db [_ value]]
@@ -32,5 +74,4 @@
 (rf/reg-event-db
  ::remove-custom-combo
  (fn [db [_ idx]]
-   (update-in db [:room :custom-combos]
-              #(vec (keep-indexed (fn [i v] (when (not= i idx) v)) %)))))
+   (update-in db [:room :custom-combos] remove-at idx)))

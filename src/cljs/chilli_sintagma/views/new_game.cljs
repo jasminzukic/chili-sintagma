@@ -33,9 +33,9 @@
   (let [settings @(rf/subscribe [::subs/settings])]
     [:div.page
      [components/title]
-     [:div.lobby-section
-      [:h2.lobby-label "Game options:"]
-      [:div.new-game-form
+     [:div.panel-section
+      [:h2.panel-label "Game options:"]
+      [:div.panel-form
        [combo-amount-field settings]
        [turn-duration-field settings]]]
      [:button.menu-btn.menu-btn--primary

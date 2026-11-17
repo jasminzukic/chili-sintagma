@@ -98,13 +98,13 @@ button, input, select {
 }
 
 
-/* Lobby */
+/* New-Game */
 
-.lobby-section {
+.panel-section {
     margin: 24px 0 28px;
 }
 
-.lobby-label {
+.panel-label {
     font-size: 0.85rem;
     font-weight: normal;
     text-transform: uppercase;
@@ -113,7 +113,7 @@ button, input, select {
     margin: 0 0 6px;
 }
 
-.new-game-form {
+.panel-form {
     display: grid;
     gap: 16px;
     text-align: left;

@@ -99,9 +99,9 @@
         ui   @(rf/subscribe [::subs/ui])]
     [:div.page
      [components/title]
-     [:div.lobby-section
-      [:h2.lobby-label "Add team names and (optionally) your own syntagmas:"]
-      [:div.new-game-form
+     [:div.panel-section
+      [:h2.panel-label "Add team names and (optionally) your own syntagmas:"]
+      [:div.panel-form
        [team-name-field ui room]
        [custom-combo-field ui room]]]
      [:button.menu-btn.menu-btn--primary

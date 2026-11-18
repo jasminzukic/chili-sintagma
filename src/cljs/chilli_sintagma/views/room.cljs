@@ -1,6 +1,7 @@
 (ns chilli-sintagma.views.room
   (:require [clojure.string :as str]
             [re-frame.core :as rf]
+            [chilli-sintagma.db :as db]
             [chilli-sintagma.events.core :as events]
             [chilli-sintagma.events.room :as room-events]
             [chilli-sintagma.subs.room :as room-subs]
@@ -9,7 +10,7 @@
 ;; ==== TEAMS ====
 (def ^:private team-error->message
   {:blank "Empty team name"
-   :too-long "Team name too long. Only up to 30 characters"
+   :too-long (str "Team name too long. Only up to " db/max-team-name-length " characters")
    :invalid "Only letters and spaces allowed"
    :duplicate "This team name already exists"})
 

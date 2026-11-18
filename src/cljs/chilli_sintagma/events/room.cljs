@@ -1,6 +1,7 @@
 (ns chilli-sintagma.events.room
   (:require [clojure.string :as str]
-            [re-frame.core :as rf]))
+            [re-frame.core :as rf]
+            [chilli-sintagma.db :as db]))
 
 (defn- remove-at [v i]
   (into (subvec v 0 i) (subvec v (inc i))))
@@ -16,7 +17,7 @@
     (= (count team-input) 0)
     :blank
 
-    (< 30 (count team-input))
+    (< db/max-team-name-length (count team-input))
     :too-long
 
     (not (re-matches #"(?u)\p{L}+( \p{L}+)*" team-input))

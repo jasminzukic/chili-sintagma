@@ -27,7 +27,7 @@
               :min "20"
               :max "120"
               :step 1
-              :value turn-duration
+              :value (or turn-duration "")
               :on-change #(rf/dispatch [::new-game-events/set-settings-field :turn-duration
                                         (parse-long (.. % -target -value))])}]]))
 

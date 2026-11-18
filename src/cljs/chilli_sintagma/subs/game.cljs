@@ -1,0 +1,11 @@
+(ns chilli-sintagma.subs.game
+  (:require [re-frame.core :as rf]
+            [chilli-sintagma.game :as game]))
+
+(rf/reg-sub ::game :-> :game)
+
+(rf/reg-sub ::phase         :<- [::game] :-> :phase)
+(rf/reg-sub ::round-number  :<- [::game] :-> (comp inc :round))
+(rf/reg-sub ::current-round :<- [::game] :-> game/current-round)
+(rf/reg-sub ::current-team  :<- [::game] :-> game/current-team)
+(rf/reg-sub ::scoreboard    :<- [::game] :-> game/scoreboard)

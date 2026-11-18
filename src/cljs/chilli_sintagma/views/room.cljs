@@ -107,6 +107,12 @@
 
 
 ;; ==== ROOM ====
+(defn- start-game-button []
+  [:button.menu-btn.menu-btn--primary
+   {:disabled @(rf/subscribe [::room-subs/not-enough-teams?])
+    :on-click #(rf/dispatch [::room-events/start-game])}
+   "Start game"])
+
 (defn room-panel []
   [:div.page
    [components/title]
@@ -115,9 +121,7 @@
     [:div.panel-form
      [team-name-field]
      [custom-combo-field]]]
-   [:button.menu-btn.menu-btn--primary
-    {:on-click #(rf/dispatch [::room-events/start-game])}
-    "Start game"]
+   [start-game-button]
    [:button.menu-btn.menu-btn--ghost
     {:on-click #(rf/dispatch [::events/set-active-panel :new-game])}
     "Back"]])

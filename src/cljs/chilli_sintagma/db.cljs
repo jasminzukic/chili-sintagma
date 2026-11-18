@@ -2,6 +2,7 @@
 
 (def min-combo-amount 5)
 (def max-combo-amount 50)
+(def min-team-amount 2)
 (def max-team-name-length 30)
 
 (def default-db

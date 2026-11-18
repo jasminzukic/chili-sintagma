@@ -69,8 +69,13 @@ button, input, select {
     opacity: 0.8;
 }
 
+.menu-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
 @media (hover: hover) {
-    .menu-btn:hover {
+    .menu-btn:hover:not(:disabled) {
         opacity: 0.8;
     }
 }

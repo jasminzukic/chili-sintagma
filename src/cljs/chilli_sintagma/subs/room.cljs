@@ -1,5 +1,6 @@
 (ns chilli-sintagma.subs.room
-  (:require [re-frame.core :as rf]))
+  (:require [re-frame.core :as rf]
+            [chilli-sintagma.db :as db]))
 
 (rf/reg-sub ::teams         :-> #(get-in % [:room :teams]))
 (rf/reg-sub ::custom-combos :-> #(get-in % [:room :custom-combos]))
@@ -9,3 +10,4 @@
 (rf/reg-sub ::combo-error   :-> #(get-in % [:ui :combo-error]))
 
 (rf/reg-sub ::custom-combo-count :<- [::custom-combos] :-> count)
+(rf/reg-sub ::not-enough-teams?  :<- [::teams]         :-> #(< (count %) db/min-team-amount))

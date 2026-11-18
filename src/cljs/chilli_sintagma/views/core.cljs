@@ -5,7 +5,8 @@
    [chilli-sintagma.subs.core :as subs]
    [chilli-sintagma.views.components :as components]
    [chilli-sintagma.views.new-game :as new-game]
-   [chilli-sintagma.views.room :as room]))
+   [chilli-sintagma.views.room :as room]
+   [chilli-sintagma.views.game :as game]))
 
 (defn menu-panel []
   [:div.page
@@ -24,5 +25,6 @@
       :menu     [menu-panel]
       :new-game [new-game/new-game-panel]
       :room     [room/room-panel]
+      :game     [game/game-panel]
       [:div "Unknown panel"])))
 

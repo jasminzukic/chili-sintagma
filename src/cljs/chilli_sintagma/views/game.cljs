@@ -1,0 +1,44 @@
+(ns chilli-sintagma.views.game
+  (:require [re-frame.core :as rf]
+            [chilli-sintagma.events.game :as game-events]
+            [chilli-sintagma.subs.game :as game-subs]
+            [chilli-sintagma.views.components :as components]))
+
+(defn- scoreboard []
+  (let [scores @(rf/subscribe [::game-subs/scoreboard])]
+    [:ol.scoreboard
+     (for [{:keys [name score]} scores]
+       ^{:key name}
+       [:li.scoreboard__row 
+        [:span name]
+        [:span score]])]))
+
+(defn- round-intro []
+  (let [round-number @(rf/subscribe [::game-subs/round-number])
+        round @(rf/subscribe [::game-subs/current-round])
+        team @(rf/subscribe [::game-subs/current-team])]
+    [:div.page
+     [components/title]
+     [:section.round-info
+      [:h2.round-number (str "Round " round-number)]
+      [:p.round-name (:name round)]
+      [:p.round-rule (:rule round)]]
+     [:section.team-ready-prompt
+      [:p.panel-label "Next team:"]
+      [:p.next-team (:name team)]
+      [:p.subtitle "Are you ready?"]
+      [:button.menu-btn.menu-btn--primary
+       {:on-click #(rf/dispatch [::game-events/action {:type :ready}])}
+       "Ready!"]]
+     [scoreboard]]))
+
+(defn- turn []
+  [:div.page
+   [components/title]
+   [:p.subtitle "TODO"]])
+
+(defn game-panel []
+  (case @(rf/subscribe [::game-subs/phase])
+    :round-intro [round-intro]
+    :turn        [turn]
+    [:div "Unknown phase"]))

@@ -215,3 +215,66 @@ button, input, select {
         color: var(--chilli);
     }
 }
+
+/* Round description */
+.round-info {
+    margin: 24px 0 32px;
+    padding: 20px 16px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-top: 4px solid var(--chilli);
+    border-radius: 12px;
+}
+
+.round-number {
+    margin: 0 0 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--chilli);
+}
+
+.round-name {
+    margin: 0 0 8px;
+    font-size: 1.2rem;
+    color: var(--label);
+}
+
+.round-rule {
+    margin: 0;
+    color: var(--label);
+}
+
+.team-ready-prompt {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+}
+
+.team-ready-prompt {
+    margin: 4px 0 16px;
+}
+
+.next-team {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 6px 0 0;
+    color: var(--chilli);
+}
+
+.scoreboard {
+    list-style: none;
+    margin: 40px auto 24px;
+    padding: 0;
+    max-width: 280px;
+    display: grid;
+    gap: 4px;
+}
+
+.scoreboard__row {
+    display: flex;
+    justify-content: space-between;
+    background: var(--surface-muted);
+    border-radius: 6px;
+    padding: 8px 12px;
+    color: var(--label);
+}

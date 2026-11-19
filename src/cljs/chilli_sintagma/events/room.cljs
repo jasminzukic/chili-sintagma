@@ -15,10 +15,13 @@
 
 (defn- team-error [team-input teams]
   (cond
-    (= (count team-input) 0)
-    :blank
+    (<= (get-in db/limits [:team-amount :max]) (count teams))
+    :too-many
 
-    (< db/max-team-name-length (count team-input))
+    (< (count team-input) (get-in db/limits [:team-name-length :min]))
+    :too-short
+
+    (< (get-in db/limits [:team-name-length :max]) (count team-input))
     :too-long
 
     (not (re-matches #"(?u)\p{L}+( \p{L}+)*" team-input))
@@ -82,11 +85,12 @@
 (rf/reg-event-db
  ::start-game
  (fn [db _]
-   (let [{:keys [teams custom-combos combos]} (:room db)]
-     (if (< (count teams) db/min-team-amount)
+   (let [{:keys [teams custom-combos combos]} (:room db)
+         all-combos (into custom-combos combos)]
+     (if-not (db/within-limits? :team-amount (count teams))
        db
        (assoc db
               :game (game/new-game (:settings db)
                                    teams
-                                   (shuffle (into custom-combos combos)))
+                                   (shuffle all-combos))
               :active-panel :game)))))

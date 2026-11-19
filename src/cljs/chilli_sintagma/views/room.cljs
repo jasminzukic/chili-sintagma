@@ -9,8 +9,13 @@
 
 ;; ==== TEAMS ====
 (def ^:private team-error->message
-  {:blank "Empty team name"
-   :too-long (str "Team name too long. Only up to " db/max-team-name-length " characters")
+  {:too-many (str "Up to " (get-in db/limits [:team-amount :max]) " teams")
+   :too-short (str "Team name too short. At least "
+                   (get-in db/limits [:team-name-length :min])
+                   " characters")
+   :too-long (str "Team name too long. Only up to "
+                  (get-in db/limits [:team-name-length :max])
+                  " characters")
    :invalid "Only letters and spaces allowed"
    :duplicate "This team name already exists"})
 
@@ -30,6 +35,12 @@
     (when team-error
       [:p.form-error (team-error->message team-error)])))
 
+(defn- team-name-field-label []
+  (let [min-team-amount (get-in db/limits [:team-amount :min])
+        max-team-amount (get-in db/limits [:team-amount :max])]
+    [:label {:for "teams"}
+     (str "Add teams (min " min-team-amount ", max " max-team-amount ")")]))
+
 (defn- team-list []
   (let [teams @(rf/subscribe [::room-subs/teams])]
     (when (seq teams)
@@ -48,7 +59,7 @@
 
 (defn- team-name-field []
   [:div.form-group
-   [:label {:for "teams"} "Add teams"]
+   [team-name-field-label]
    [team-name-input]
    [team-input-error-message]
    [team-list]])
@@ -105,11 +116,10 @@
    [custom-combo-input-error-message]
    [custom-combo-list]])
 
-
 ;; ==== ROOM ====
 (defn- start-game-button []
   [:button.menu-btn.menu-btn--primary
-   {:disabled @(rf/subscribe [::room-subs/not-enough-teams?])
+   {:disabled (not @(rf/subscribe [::room-subs/enough-teams?]))
     :on-click #(rf/dispatch [::room-events/start-game])}
    "Start game"])
 

@@ -10,4 +10,4 @@
 (rf/reg-sub ::combo-error   :-> #(get-in % [:ui :combo-error]))
 
 (rf/reg-sub ::custom-combo-count :<- [::custom-combos] :-> count)
-(rf/reg-sub ::not-enough-teams?  :<- [::teams]         :-> #(< (count %) db/min-team-amount))
+(rf/reg-sub ::enough-teams?      :<- [::teams] :-> #(db/within-limits? :team-amount (count %)))

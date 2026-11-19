@@ -1,11 +1,14 @@
 (ns chilli-sintagma.db)
 
-(def min-combo-amount 5)
-(def max-combo-amount 50)
-(def min-team-amount 2)
-(def max-team-name-length 30)
-(def min-turn-duration 20)
-(def max-turn-duration 120)
+(def limits
+  {:combo-amount {:min 5 :max 50}
+   :turn-duration {:min 20 :max 120}
+   :team-amount {:min 2 :max 20}
+   :team-name-length {:min 2 :max 30}})
+
+(defn within-limits? [k num]
+  (and (number? num)
+       (<= (get-in limits [k :min]) num (get-in limits [k :max]))))
 
 (def default-db
   {:active-panel :menu
@@ -23,5 +26,5 @@
 (def dev-db
   {:room {:teams ["chillies" "peppers"]
           :custom-combos ["red chilli" "bell peppers"]}
-   :settings {:combo-amount 2
-              :turn-duration 10}})
+   :settings {:combo-amount 5
+              :turn-duration 20}})

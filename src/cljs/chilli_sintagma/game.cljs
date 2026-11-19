@@ -27,9 +27,13 @@
 (defn current-team [game]
   (get-in game [:teams (:team-idx game)]))
 
+;; ==== TURNS ====
 (defn- next-team-idx [game]
   (mod (inc (:team-idx game))
        (count (:teams game))))
+
+(defn- seconds-until-end [game now]
+  (max 0 (Math/ceil (/ (- (:turn-ends-at game) now) 1000))))
 
 (defn- start-turn [game now]
   (assoc game
@@ -63,6 +67,11 @@
 (defmethod apply-action [:next-team :ready] [game {:keys [now]}]
   (start-turn game now))
 
+(defmethod apply-action [:turn :tick] [game {:keys [now]}]
+  (let [seconds (seconds-until-end game now)]
+    (if (pos? seconds)
+      (assoc game :seconds-left seconds)
+      (end-turn game))))
 
 (defmethod apply-action :default [game _]
   game)

@@ -27,10 +27,19 @@
 (defn current-team [game]
   (get-in game [:teams (:team-idx game)]))
 
+(defn- next-team-idx [game]
+  (mod (inc (:team-idx game))
+       (count (:teams game))))
+
 (defn- start-turn [game now]
   (assoc game
          :phase :turn
          :turn-ends-at (+ now (* 1000 (:seconds-left game)))))
+
+(defn- pass-turn [game]
+  (assoc game
+         :team-idx (next-team-idx game)
+         :seconds-left (:turn-duration game)))
 
 (defn scoreboard [game]
   (->> game

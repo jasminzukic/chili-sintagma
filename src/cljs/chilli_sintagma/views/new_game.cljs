@@ -37,6 +37,12 @@
               :on-change #(rf/dispatch [::new-game-events/set-settings-field :turn-duration
                                         (parse-long (.. % -target -value))])}]]))
 
+(defn- create-room-button []
+  [:button.menu-btn.menu-btn--primary
+   {:disabled (not @(rf/subscribe [::new-game-subs/settings-valid?]))
+    :on-click #(rf/dispatch [::events/set-active-panel :room])}
+   "Create room"])
+
 (defn new-game-panel []
   [:div.page
    [components/title]
@@ -45,9 +51,7 @@
     [:div.panel-form
      [combo-amount-field]
      [turn-duration-field]]]
-   [:button.menu-btn.menu-btn--primary
-    {:on-click #(rf/dispatch [::events/set-active-panel :room])}
-    "Create room"]
+   [create-room-button]
    [:button.menu-btn.menu-btn--ghost
     {:on-click #(rf/dispatch [::events/set-active-panel :menu])}
     "Back"]])

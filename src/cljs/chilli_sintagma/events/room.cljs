@@ -1,7 +1,8 @@
 (ns chilli-sintagma.events.room
   (:require [clojure.string :as str]
             [re-frame.core :as rf]
-            [chilli-sintagma.db :as db]))
+            [chilli-sintagma.db :as db]
+            [chilli-sintagma.game :as game]))
 
 (defn- remove-at [v i]
   (into (subvec v 0 i) (subvec v (inc i))))
@@ -76,3 +77,16 @@
  ::remove-custom-combo
  (fn [db [_ idx]]
    (update-in db [:room :custom-combos] remove-at idx)))
+
+;; ==== START GAME ====
+(rf/reg-event-db
+ ::start-game
+ (fn [db _]
+   (let [{:keys [teams custom-combos combos]} (:room db)]
+     (if (< (count teams) db/min-team-amount)
+       db
+       (assoc db
+              :game (game/new-game (:settings db)
+                                   teams
+                                   (shuffle (into custom-combos combos)))
+              :active-panel :game)))))

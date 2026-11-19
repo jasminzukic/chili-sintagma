@@ -41,6 +41,12 @@
          :team-idx (next-team-idx game)
          :seconds-left (:turn-duration game)))
 
+(defn- end-turn [game]
+  (-> game
+      pass-turn
+      (assoc :phase :next-team :turn-ends-at nil)
+      (update :remaining shuffle)))
+
 (defn scoreboard [game]
   (->> game
        :teams
@@ -52,6 +58,9 @@
   (fn [game action] [(:phase game) (:type action)]))
 
 (defmethod apply-action [:round-intro :ready] [game {:keys [now]}]
+  (start-turn game now))
+
+(defmethod apply-action [:next-team :ready] [game {:keys [now]}]
   (start-turn game now))
 
 

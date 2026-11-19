@@ -24,8 +24,8 @@
      [:label {:for "turn-duration"} "Time per round (seconds)"]
      [:input {:id "turn-duration"
               :type "number"
-              :min "20"
-              :max "120"
+              :min db/min-turn-duration
+              :max db/max-turn-duration
               :step 1
               :value (or turn-duration "")
               :on-change #(rf/dispatch [::new-game-events/set-settings-field :turn-duration

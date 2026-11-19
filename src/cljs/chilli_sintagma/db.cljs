@@ -4,6 +4,8 @@
 (def max-combo-amount 50)
 (def min-team-amount 2)
 (def max-team-name-length 30)
+(def min-turn-duration 20)
+(def max-turn-duration 120)
 
 (def default-db
   {:active-panel :menu

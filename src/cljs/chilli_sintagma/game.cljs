@@ -18,13 +18,19 @@
    :combos        combos
    :remaining     combos
    :turn-duration turn-duration
-   :seconds-left  turn-duration})
+   :seconds-left  turn-duration
+   :turn-ends-at  nil})
 
 (defn current-round [game]
   (get rounds (:round game)))
 
 (defn current-team [game]
   (get-in game [:teams (:team-idx game)]))
+
+(defn- start-turn [game now]
+  (assoc game
+         :phase :turn
+         :turn-ends-at (+ now (* 1000 (:seconds-left game)))))
 
 (defn scoreboard [game]
   (->> game
@@ -36,8 +42,9 @@
 (defmulti apply-action
   (fn [game action] [(:phase game) (:type action)]))
 
-(defmethod apply-action [:round-intro :ready] [game _]
-  (assoc game :phase :turn))
+(defmethod apply-action [:round-intro :ready] [game {:keys [now]}]
+  (start-turn game now))
+
 
 (defmethod apply-action :default [game _]
   game)

@@ -9,4 +9,5 @@
 (rf/reg-sub ::round-number  :<- [::game] :-> (comp inc :round))
 (rf/reg-sub ::current-round :<- [::game] :-> game/current-round)
 (rf/reg-sub ::current-team  :<- [::game] :-> game/current-team)
+(rf/reg-sub ::current-combo :<- [::game] :-> game/current-combo)
 (rf/reg-sub ::scoreboard    :<- [::game] :-> game/scoreboard)

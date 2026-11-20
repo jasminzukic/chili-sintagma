@@ -27,6 +27,9 @@
 (defn current-team [game]
   (get-in game [:teams (:team-idx game)]))
 
+(defn current-combo [game]
+  (get-in game [:remaining 0]))
+
 ;; ==== TURNS ====
 (defn- next-team-idx [game]
   (mod (inc (:team-idx game))

@@ -289,12 +289,22 @@ button, input, select {
 }
 
 /* Turn */
+.turn {
+    gap: 40px;
+}
+
+@media (max-width: 600px) {
+    .turn {
+        justify-content: space-between;
+    }
+}
+
 .turn-timer {
     font-family: 'Fredoka', sans-serif;
     color: var(--chilli);
     font-size: 3rem;
     font-weight: 700;
-    margin: 8px 0 32px;
+    margin: 0 0 32px;
 }
 
 .turn-timer__digit {
@@ -308,5 +318,5 @@ button, input, select {
     color: var(--label);
     font-size: clamp(1.6rem, 8vw, 2.4rem);
     font-weight: 700;
-    margin: 0 0 40px;
+    margin: 0;
 }

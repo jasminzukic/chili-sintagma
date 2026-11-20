@@ -37,13 +37,24 @@
 
 (defn- turn []
   (let [seconds @(rf/subscribe [::game-subs/seconds-left])
-        combo @(rf/subscribe [::game-subs/current-combo])]
-    [:div.page.page--centered
-     [:p.turn-timer
-      (for [[i digit] (map-indexed vector (str seconds))]
-        ^{:key i}
-        [:span.turn-timer__digit digit])]
-     [:p.turn-combo combo]]))
+        combo @(rf/subscribe [::game-subs/current-combo])
+        can-skip? @(rf/subscribe [::game-subs/can-skip?])]
+    [:div.page.page--centered.turn
+     [:div.menu
+      [:button.menu-btn.menu-btn--secondary
+       {:disabled (not can-skip?)
+        :on-click #(rf/dispatch [::game-events/action {:type :skip}])}
+       (if  can-skip? "Skip" "No skip")]]
+     [:div.turn__main
+      [:p.turn-timer
+       (for [[i digit] (map-indexed vector (str seconds))]
+         ^{:key i}
+         [:span.turn-timer__digit digit])]
+      [:p.turn-combo combo]]
+     [:div.menu
+      [:button.menu-btn.menu-btn--primary
+       {:on-click #(rf/dispatch [::game-events/action {:type :correct}])}
+       "Correct"]]]))
 
 (defn- next-team []
   [:div.page

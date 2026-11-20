@@ -13,23 +13,26 @@
         [:span name]
         [:span score]])]))
 
+(defn- team-ready-prompt []
+  (let [team @(rf/subscribe [::game-subs/current-team])]
+    [:section.team-ready-prompt
+     [:p.panel-label "Next team:"]
+     [:p.next-team (:name team)]
+     [:p.subtitle "Are you ready?"]
+     [:button.menu-btn.menu-btn--primary
+      {:on-click #(rf/dispatch [::game-events/action {:type :ready}])}
+      "Ready!"]]))
+
 (defn- round-intro []
   (let [round-number @(rf/subscribe [::game-subs/round-number])
-        round @(rf/subscribe [::game-subs/current-round])
-        team @(rf/subscribe [::game-subs/current-team])]
+        round @(rf/subscribe [::game-subs/current-round])]
     [:div.page
      [components/title]
      [:section.round-info
       [:h2.round-number (str "Round " round-number)]
       [:p.round-name (:name round)]
       [:p.round-rule (:rule round)]]
-     [:section.team-ready-prompt
-      [:p.panel-label "Next team:"]
-      [:p.next-team (:name team)]
-      [:p.subtitle "Are you ready?"]
-      [:button.menu-btn.menu-btn--primary
-       {:on-click #(rf/dispatch [::game-events/action {:type :ready}])}
-       "Ready!"]]
+     [team-ready-prompt]
      [scoreboard]]))
 
 (defn- turn []

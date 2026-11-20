@@ -22,6 +22,15 @@ body {
     text-align: center;
 }
 
+.page--centered {
+    box-sizing: border-box;     /*Avoid scrolly screen*/
+    min-height: 100vh;
+    min-height: 100dvh;         /*Follow mobile browser address bar*/
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
 button, input, select {
     font: inherit;
 }
@@ -277,4 +286,27 @@ button, input, select {
     border-radius: 6px;
     padding: 8px 12px;
     color: var(--label);
+}
+
+/* Turn */
+.turn-timer {
+    font-family: 'Fredoka', sans-serif;
+    color: var(--chilli);
+    font-size: 3rem;
+    font-weight: 700;
+    margin: 8px 0 32px;
+}
+
+.turn-timer__digit {
+    display: inline-block;
+    width: 1ch;
+    text-align: center;
+}
+
+.turn-combo {
+    font-family: 'Fredoka', sans-serif;
+    color: var(--label);
+    font-size: clamp(1.6rem, 8vw, 2.4rem);
+    font-weight: 700;
+    margin: 0 0 40px;
 }

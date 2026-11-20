@@ -36,9 +36,14 @@
      [scoreboard]]))
 
 (defn- turn []
-  [:div.page
-   [components/title]
-   [:p.subtitle "TODO"]])
+  (let [seconds @(rf/subscribe [::game-subs/seconds-left])
+        combo @(rf/subscribe [::game-subs/current-combo])]
+    [:div.page.page--centered
+     [:p.turn-timer
+      (for [[i digit] (map-indexed vector (str seconds))]
+        ^{:key i}
+        [:span.turn-timer__digit digit])]
+     [:p.turn-combo combo]]))
 
 (defn game-panel []
   (case @(rf/subscribe [::game-subs/phase])

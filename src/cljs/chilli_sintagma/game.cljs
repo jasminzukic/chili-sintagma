@@ -95,6 +95,22 @@
       (assoc game :seconds-left seconds)
       (end-turn game))))
 
+(defmethod apply-action [:turn :correct] [game {:keys [now]}]
+  (let [game (-> game
+                 (update-in [:teams (:team-idx game) :score] inc)
+                 (update :remaining subvec 1))]
+    (if (empty? (:remaining game))
+      (end-round game now)
+      game)))
+
+(defmethod apply-action [:turn :skip] [game _]
+  (if (can-skip? game)
+    (let [remaining (:remaining game)]
+      (assoc game
+             :remaining (conj (subvec remaining 1) (first remaining))
+             :skip-used? true))
+    game))
+
 (defmethod apply-action :default [game _]
   game)
 ;; =====================

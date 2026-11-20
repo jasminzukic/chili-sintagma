@@ -11,3 +11,4 @@
 (rf/reg-sub ::current-team  :<- [::game] :-> game/current-team)
 (rf/reg-sub ::current-combo :<- [::game] :-> game/current-combo)
 (rf/reg-sub ::scoreboard    :<- [::game] :-> game/scoreboard)
+(rf/reg-sub ::can-skip?     :<- [::game] :-> game/can-skip?)

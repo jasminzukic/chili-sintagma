@@ -5,6 +5,7 @@
 (rf/reg-sub ::game :-> :game)
 
 (rf/reg-sub ::phase         :<- [::game] :-> :phase)
+(rf/reg-sub ::seconds-left  :<- [::game] :-> :seconds-left)
 (rf/reg-sub ::round-number  :<- [::game] :-> (comp inc :round))
 (rf/reg-sub ::current-round :<- [::game] :-> game/current-round)
 (rf/reg-sub ::current-team  :<- [::game] :-> game/current-team)

@@ -41,7 +41,12 @@
 (defn- start-turn [game now]
   (assoc game
          :phase :turn
-         :turn-ends-at (+ now (* 1000 (:seconds-left game)))))
+         :turn-ends-at (+ now (* 1000 (:seconds-left game)))
+         :skip-used? false))
+
+(defn can-skip? [game]
+  (and (not (:skip-used? game))
+       (< 1 (count (:remaining game)))))
 
 (defn- pass-turn [game]
   (assoc game

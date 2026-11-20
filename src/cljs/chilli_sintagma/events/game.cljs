@@ -2,7 +2,6 @@
   (:require [re-frame.core :as rf]
             [chilli-sintagma.game :as game]))
 
-(rf/reg-event-db
 (rf/reg-cofx
  ::now
  (fn [cofx]
@@ -23,6 +22,19 @@
 
 (rf/reg-fx ::stop-timer (fn [_] (clear-timer!)))
 
+(defn- timer-effect [old-game new-game]
+  (let [was-turn? (= :turn (:phase old-game))
+        is-turn? (= :turn (:phase new-game))]
+    (cond
+      (and is-turn? (not was-turn?)) ::start-timer
+      (and was-turn? (not is-turn?)) ::stop-timer)))
+
+(rf/reg-event-fx
  ::action
- (fn [db [_ action]]
-   (update db :game game/apply-action action)))
+ [(rf/inject-cofx ::now)]
+ (fn [{:keys [db now]} [_ action]]
+   (let [game (:game db)
+         new-game (game/act game (assoc action :now now))]
+     {:db (assoc db :game new-game)
+      :fx [(when-let [effect (timer-effect game new-game)]
+             [effect])]})))

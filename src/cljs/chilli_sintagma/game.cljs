@@ -75,3 +75,10 @@
 
 (defmethod apply-action :default [game _]
   game)
+;; =====================
+
+;; First tick, then if time didn't run out, apply action
+(defn act [game action]
+  (-> game
+      (apply-action {:type :tick :now (:now action)})
+      (apply-action action)))

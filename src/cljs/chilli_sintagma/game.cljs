@@ -15,11 +15,12 @@
    :round         0
    :teams         (mapv (fn [s] {:name s :score 0}) team-names)
    :team-idx      0
-   :combos        combos
-   :remaining     combos
+   :combos        (vec combos)
+   :remaining     (vec combos)
    :turn-duration turn-duration
    :seconds-left  turn-duration
-   :turn-ends-at  nil})
+   :turn-ends-at  nil
+   :skip-used?    false})
 
 (defn current-round [game]
   (get rounds (:round game)))

@@ -59,6 +59,20 @@
       (assoc :phase :next-team :turn-ends-at nil)
       (update :remaining shuffle)))
 
+(defn- last-round? [game]
+  (= (inc (:round game)) (count rounds)))
+
+(defn- end-round [game now]
+  (let [game (assoc game
+                    :seconds-left (seconds-until-end game now)
+                    :turn-ends-at nil)]
+    (if (last-round? game)
+      (assoc game :phase :game-over)
+      (-> game
+          (update :round inc)
+          (assoc :phase :round-intro
+                 :remaining (shuffle (:combos game)))))))
+
 (defn scoreboard [game]
   (->> game
        :teams

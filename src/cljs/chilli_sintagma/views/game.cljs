@@ -45,8 +45,16 @@
         [:span.turn-timer__digit digit])]
      [:p.turn-combo combo]]))
 
+(defn- next-team []
+  [:div.page
+   [components/title]
+   [:section.round-info
+    [:h2.round-number "Time's up!"]]
+   [team-ready-prompt]])
+
 (defn game-panel []
   (case @(rf/subscribe [::game-subs/phase])
     :round-intro [round-intro]
     :turn        [turn]
+    :next-team   [next-team]
     [:div "Unknown phase"]))

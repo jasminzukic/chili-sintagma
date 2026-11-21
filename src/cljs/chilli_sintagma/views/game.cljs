@@ -13,15 +13,28 @@
         [:span name]
         [:span score]])]))
 
+(defn- pass-button []
+  (let [team @(rf/subscribe [::game-subs/next-team])]
+    [:button.menu-btn.menu-btn--ghost
+     {:on-click #(rf/dispatch [::game-events/action {:type :pass}])}
+     (str "Give up the time, " (:name team) " plays")]))
+
 (defn- team-ready-prompt []
-  (let [team @(rf/subscribe [::game-subs/current-team])]
+  (let [team @(rf/subscribe [::game-subs/current-team])
+        leftover? @(rf/subscribe [::game-subs/leftover-time?])
+        can-pass? @(rf/subscribe [::game-subs/can-pass?])
+        seconds @(rf/subscribe [::game-subs/seconds-left])]
     [:section.team-ready-prompt
      [:p.panel-label "Next team:"]
      [:p.next-team (:name team)]
      [:p.subtitle "Are you ready?"]
+     (when leftover?
+       [:p.leftover-time (str seconds " seconds left from the last round")])
      [:button.menu-btn.menu-btn--primary
       {:on-click #(rf/dispatch [::game-events/action {:type :ready}])}
-      "Ready!"]]))
+      "Ready!"]
+     (when can-pass?
+       [pass-button])]))
 
 (defn- round-intro []
   (let [round-number @(rf/subscribe [::game-subs/round-number])

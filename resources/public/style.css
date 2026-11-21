@@ -320,3 +320,8 @@ button, input, select {
     font-weight: 700;
     margin: 0;
 }
+
+.leftover-time {
+    margin: 8px 0 0;
+    color: var(--label);
+}

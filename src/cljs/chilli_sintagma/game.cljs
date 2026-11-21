@@ -36,6 +36,9 @@
   (mod (inc (:team-idx game))
        (count (:teams game))))
 
+(defn next-team [game]
+  (get-in game [:teams (next-team-idx game)]))
+
 (defn- seconds-until-end [game now]
   (max 0 (Math/ceil (/ (- (:turn-ends-at game) now) 1000))))
 
@@ -74,6 +77,17 @@
           (assoc :phase :round-intro
                  :remaining (shuffle (:combos game)))))))
 
+;; amount of time below which teams can pass their turn
+(def max-pass-seconds 15)
+
+(defn leftover-time? [game]
+  (< (:seconds-left game) (:turn-duration game)))
+
+;; so teams can give up their turn if they don't want to start the round with little time
+(defn can-pass? [game]
+  (and (leftover-time? game)
+       (< (:seconds-left game) max-pass-seconds)))
+
 (defn scoreboard [game]
   (->> game
        :teams
@@ -86,6 +100,11 @@
 
 (defmethod apply-action [:round-intro :ready] [game {:keys [now]}]
   (start-turn game now))
+
+(defmethod apply-action [:round-intro :pass] [game _]
+  (if (can-pass? game)
+    (pass-turn game)
+    game))
 
 (defmethod apply-action [:next-team :ready] [game {:keys [now]}]
   (start-turn game now))

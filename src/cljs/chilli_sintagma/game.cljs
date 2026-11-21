@@ -94,6 +94,13 @@
        (sort-by :score >)
        (take scoreboard-size)))
 
+(defn top-score [game]
+  (apply max (map :score (:teams game))))
+
+(defn winners [game]
+  (let [top (top-score game)]
+    (filterv #(= top (:score %)) (:teams game))))
+
 ;; ==== MULTIMETHODS ====
 (defmulti apply-action
   (fn [game action] [(:phase game) (:type action)]))

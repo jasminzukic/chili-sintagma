@@ -1,15 +1,19 @@
 (ns chilli-sintagma.views.game
-  (:require [re-frame.core :as rf]
+  (:require [clojure.string :as str]
+            [re-frame.core :as rf]
             [chilli-sintagma.events.game :as game-events]
             [chilli-sintagma.subs.game :as game-subs]
             [chilli-sintagma.views.components :as components]))
 
-(defn- scoreboard []
-  (let [scores @(rf/subscribe [::game-subs/scoreboard])]
+(defn- scoreboard [{:keys [mark-winners?]}]
+  (let [scores @(rf/subscribe [::game-subs/scoreboard])
+        top-score @(rf/subscribe [::game-subs/top-score])]
     [:ol.scoreboard
      (for [{:keys [name score]} scores]
        ^{:key name}
-       [:li.scoreboard__row 
+       [:li.scoreboard__row
+        {:class (when (and mark-winners? (= score top-score))
+                  "scoreboard__row--winner")}
         [:span name]
         [:span score]])]))
 
@@ -76,9 +80,20 @@
     [:h2.round-number "Time's up!"]]
    [team-ready-prompt]])
 
+(defn- game-over []
+  (let [winners @(rf/subscribe [::game-subs/winners])]
+    [:div.page
+     [components/title]
+     [:section.round-info
+      [:h2.round-number "Game over"]
+      [:p.panel-label (if (next winners) "Winners" "Winner")]
+      [:p.next-team (str/join ", " (map :name winners))]]
+     [scoreboard {:mark-winners? true}]]))
+
 (defn game-panel []
   (case @(rf/subscribe [::game-subs/phase])
     :round-intro [round-intro]
     :turn        [turn]
     :next-team   [next-team]
+    :game-over   [game-over]
     [:div "Unknown phase"]))

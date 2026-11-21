@@ -288,6 +288,12 @@ button, input, select {
     color: var(--label);
 }
 
+.scoreboard__row--winner {
+    background: var(--chilli);
+    color: var(--surface);
+    font-weight: 600;
+}
+
 /* Turn */
 .turn {
     gap: 40px;

@@ -88,7 +88,10 @@
       [:h2.round-number "Game over"]
       [:p.panel-label (if (next winners) "Winners" "Winner")]
       [:p.next-team (str/join ", " (map :name winners))]]
-     [scoreboard {:mark-winners? true}]]))
+     [scoreboard {:mark-winners? true}]
+     [:button.menu-btn.menu-btn--primary
+      {:on-click #(rf/dispatch [::game-events/leave-game])}
+      "Main menu"]]))
 
 (defn game-panel []
   (case @(rf/subscribe [::game-subs/phase])

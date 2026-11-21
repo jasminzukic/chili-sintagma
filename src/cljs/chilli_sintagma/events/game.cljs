@@ -38,3 +38,8 @@
      {:db (assoc db :game new-game)
       :fx [(when-let [effect (timer-effect game new-game)]
              [effect])]})))
+
+(rf/reg-event-fx
+ ::leave-game
+ (fn [{:keys [db]} _]
+   {:db (assoc db :game nil :active-panel :menu)}))

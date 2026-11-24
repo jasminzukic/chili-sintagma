@@ -118,7 +118,8 @@
  ::start-game
  (fn [db _]
    (let [{:keys [teams custom-combos combos]} (:room db)
-         all-combos (into custom-combos combos)]
+         combo-amount (get-in db [:settings :combo-amount])
+         all-combos (game/merge-combos combo-amount custom-combos combos)]
      (if-not (db/within-limits? :team-amount (count teams))
        db
        (assoc db

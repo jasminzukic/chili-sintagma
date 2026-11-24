@@ -20,7 +20,9 @@
               :turn-duration 60
               :language      "en_us"}
    :room {:custom-combos []
-          :teams         []}
+          :teams         []
+          :combos        []
+          :combo-status  nil}
    :game nil})
 
 (def dev-db

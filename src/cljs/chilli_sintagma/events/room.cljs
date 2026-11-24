@@ -1,6 +1,8 @@
 (ns chilli-sintagma.events.room
-  (:require [clojure.string :as str]
+  (:require [ajax.core :as ajax]
+            [clojure.string :as str]
             [re-frame.core :as rf]
+            [day8.re-frame.http-fx]
             [chilli-sintagma.db :as db]
             [chilli-sintagma.game :as game]))
 
@@ -80,6 +82,36 @@
  ::remove-custom-combo
  (fn [db [_ idx]]
    (update-in db [:room :custom-combos] remove-at idx)))
+
+;; ==== FETCHED COMBOS ====
+(rf/reg-event-fx
+ ::fetch-combos
+ (fn [{:keys [db]} _]
+   (let [{:keys [combo-amount language]} (:settings db)]
+     {:db (update db :room assoc :combos [] :combo-status :loading)
+      :http-xhrio {:method          :get
+                   :uri             "/api/combos"
+                   :params          {:language language :amount combo-amount}
+                   :timeout         10000
+                   :response-format (ajax/json-response-format {:keywords? true})
+                   :on-success      [::combos-loaded]
+                   :on-failure      [::combos-failed]}})))
+
+(rf/reg-event-db
+ ::combos-loaded
+ (fn [db [_ {:keys [combos]}]]
+   (update db :room assoc :combos combos :combo-status :loaded)))
+
+(rf/reg-event-db
+ ::combos-failed
+ (fn [db _]
+   (assoc-in db [:room :combo-status] :failed)))
+
+(rf/reg-event-fx
+ ::create-room
+ (fn [{:keys [db]} _]
+   {:db (assoc db :active-panel :room)
+    :dispatch [::fetch-combos]}))
 
 ;; ==== START GAME ====
 (rf/reg-event-db

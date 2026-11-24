@@ -3,6 +3,7 @@
             [chilli-sintagma.db :as db]
             [chilli-sintagma.events.core :as events]
             [chilli-sintagma.events.new-game :as new-game-events]
+            [chilli-sintagma.events.room :as room-events]
             [chilli-sintagma.subs.new-game :as new-game-subs]
             [chilli-sintagma.views.components :as components]))
 
@@ -40,7 +41,7 @@
 (defn- create-room-button []
   [:button.menu-btn.menu-btn--primary
    {:disabled (not @(rf/subscribe [::new-game-subs/settings-valid?]))
-    :on-click #(rf/dispatch [::events/set-active-panel :room])}
+    :on-click #(rf/dispatch [::room-events/create-room])}
    "Create room"])
 
 (defn new-game-panel []

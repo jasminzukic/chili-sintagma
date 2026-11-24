@@ -17,23 +17,25 @@
         [:span name]
         [:span score]])]))
 
-(defn- pass-button []
-  (let [team @(rf/subscribe [::game-subs/next-team])]
-    [:button.menu-btn.menu-btn--ghost
-     {:on-click #(rf/dispatch [::game-events/action {:type :pass}])}
-     (str "Give up the time, " (:name team) " plays")]))
-
-(defn- team-ready-prompt []
+(defn- team-info []
   (let [team @(rf/subscribe [::game-subs/current-team])
         leftover? @(rf/subscribe [::game-subs/leftover-time?])
-        can-pass? @(rf/subscribe [::game-subs/can-pass?])
         seconds @(rf/subscribe [::game-subs/seconds-left])]
-    [:section.team-ready-prompt
-     [:p.panel-label "Next team:"]
+    [:div.card-section
+     [:p.panel-label "Next team to play"]
      [:p.next-team (:name team)]
-     [:p.subtitle "Are you ready?"]
      (when leftover?
-       [:p.leftover-time (str seconds " seconds left from the last round")])
+       [:p.leftover-time (str seconds " seconds left from the last round")])]))
+
+(defn- pass-button []
+  (let [team @(rf/subscribe [::game-subs/next-team])]
+    [:button.menu-btn.menu-btn--secondary
+     {:on-click #(rf/dispatch [::game-events/action {:type :pass}])}
+     (str "Let " (:name team) " start")]))
+
+(defn- ready-actions []
+  (let [can-pass? @(rf/subscribe [::game-subs/can-pass?])]
+    [:div.menu
      [:button.menu-btn.menu-btn--primary
       {:on-click #(rf/dispatch [::game-events/action {:type :ready}])}
       "Ready!"]
@@ -45,12 +47,17 @@
         round @(rf/subscribe [::game-subs/current-round])]
     [:div.page
      [components/title]
-     [:section.round-info
-      [:h2.round-number (str "Round " round-number)]
-      [:p.round-name (:name round)]
-      [:p.round-rule (:rule round)]]
-     [team-ready-prompt]
-     [scoreboard]]))
+     [:section.card
+      [:div.card-section
+       [:h2.round-number (str "Round " round-number)]
+       [:p.round-name (:name round)]
+       [:p.round-rule (:rule round)]]
+      [team-info]]
+     [ready-actions]
+     (when (> round-number 1)
+       [:section.scores
+        [:h3.panel-label "Scores"]
+        [scoreboard]])]))
 
 (defn- turn []
   (let [seconds @(rf/subscribe [::game-subs/seconds-left])
@@ -76,19 +83,25 @@
 (defn- next-team []
   [:div.page
    [components/title]
-   [:section.round-info
-    [:h2.round-number "Time's up!"]]
-   [team-ready-prompt]])
+   [:section.card
+    [:div.card-section
+     [:h2.round-number "Time's up!"]]
+    [team-info]]
+   [ready-actions]])
 
 (defn- game-over []
   (let [winners @(rf/subscribe [::game-subs/winners])]
     [:div.page
      [components/title]
-     [:section.round-info
-      [:h2.round-number "Game over"]
-      [:p.panel-label (if (next winners) "Winners" "Winner")]
-      [:p.next-team (str/join ", " (map :name winners))]]
-     [scoreboard {:mark-winners? true}]
+     [:section.card
+      [:div.card-section
+       [:h2.round-number "Game over"]]
+      [:div.card-section
+       [:p.panel-label (if (next winners) "Winners" "Winner")]
+       [:p.next-team (str/join ", " (map :name winners))]]]
+     [:section.scores
+      [:h3.panel-label "Final scores"]
+      [scoreboard {:mark-winners? true}]]
      [:button.menu-btn.menu-btn--primary
       {:on-click #(rf/dispatch [::game-events/leave-game])}
       "Main menu"]]))

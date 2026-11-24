@@ -2,16 +2,23 @@
     --chilli: #dc2626;
     --background: #fff9f5;
     --surface: white;
-    --surface-muted: #f3f4f6;
-    --text-muted: #666;
-    --text-faint: #888;
-    --label: #374151;
-    --border: #d1d5db;
+    --surface-muted: #f5eee9;
+    --text: #44403c;
+    --text-muted: #6b625d;
+    --text-faint: #766b65;
+    --border: #ddd3cc;
+    --font-logo: Pacifico, cursive;
+    --font-display: Fredoka, sans-serif;
+    --font-body: Nunito, system-ui, sans-serif;
+    --radius-sm: 6px;
+    --radius-md: 12px;
+    --radius-pill: 999px;
 }
 
 body {
     margin: 0;
-    font-family: sans-serif;
+    font-family: var(--font-body);
+    color: var(--text);
     background: var(--background);
 }
 
@@ -35,6 +42,22 @@ button, input, select {
     font: inherit;
 }
 
+h1, h2, h3,
+.menu-btn,
+.panel-label,
+.round-name,
+.next-team,
+.scoreboard, 
+.turn-timer,
+.turn-combo {
+    font-family: var(--font-display);
+}
+
+:focus-visible {
+    outline: 2px solid var(--chilli);
+    outline-offset: 2px;
+}
+
 .title-row {
     display: flex;
     align-items: center;
@@ -42,7 +65,7 @@ button, input, select {
 }
 
 .title {
-    font-family: Pacifico, cursive;
+    font-family: var(--font-logo);
     color: var(--chilli);
     margin: 0;
     font-size: clamp(1.6rem, 8vw, 2.4rem);
@@ -67,8 +90,9 @@ button, input, select {
     width: 100%;
     max-width: 280px;
     font-size: 1.1rem;
+    font-weight: 600;
     padding: 14px 32px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     cursor: pointer;
     border: 2px solid var(--chilli);
     transition: opacity 0.15s;
@@ -87,11 +111,6 @@ button, input, select {
     .menu-btn:hover:not(:disabled) {
         opacity: 0.8;
     }
-}
-
-.menu-btn:focus-visible {
-    outline: 2px solid var(--chilli);
-    outline-offset: 3px;
 }
 
 .menu-btn--primary {
@@ -141,13 +160,12 @@ button, input, select {
 .form-group label {
     font-size: 0.9rem;
     font-weight: 600;
-    color: var(--label);
 }
 
 .form-group :is(input, select) {
     padding: 10px 14px;
     border: 1.5px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: var(--surface);
     transition: border-color 0.15s;
 }
@@ -181,23 +199,39 @@ button, input, select {
     font-size: 0.9rem;
 }
 
-.entry-list {
+.entry-list,
+.scoreboard {
     list-style: none;
-    margin: 8px 0 0;
     padding: 0;
     display: grid;
     gap: 4px;
 }
 
-.entry-list-item {
-    background: var(--surface-muted);
-    border-radius: 6px;
-    padding: 8px 12px;
-    font-size: 0.95rem;
-    color: var(--label);
+.entry-list {
+    margin: 8px 0 0;
+}
+
+.scores {
+    margin: 40px 0 24px;
+}
+
+.scoreboard {
+    margin: 0 auto;
+    max-width: 280px;
+}
+
+.entry-list-item,
+.scoreboard__row {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    background: var(--surface-muted);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+}
+
+.entry-list-item {
+    font-size: 0.95rem;
+    align-items: center;
     gap: 8px;
 }
 
@@ -214,9 +248,7 @@ button, input, select {
 }
 
 .entry-list-item__remove:focus-visible {
-    outline: 2px solid var(--chilli);
-    outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
 }
 
 @media (hover: hover) {
@@ -225,14 +257,26 @@ button, input, select {
     }
 }
 
-/* Round description */
-.round-info {
+.scoreboard__row--winner {
+    background: var(--chilli);
+    color: var(--surface);
+    font-weight: 600;
+}
+
+/* Game */
+.card {
     margin: 24px 0 32px;
     padding: 20px 16px;
     background: var(--surface);
     border: 1.5px solid var(--border);
     border-top: 4px solid var(--chilli);
-    border-radius: 12px;
+    border-radius: var(--radius-md);
+}
+
+.card-section + .card-section {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
 }
 
 .round-number {
@@ -245,22 +289,10 @@ button, input, select {
 .round-name {
     margin: 0 0 8px;
     font-size: 1.2rem;
-    color: var(--label);
 }
 
 .round-rule {
     margin: 0;
-    color: var(--label);
-}
-
-.team-ready-prompt {
-    display: grid;
-    justify-items: center;
-    gap: 4px;
-}
-
-.team-ready-prompt {
-    margin: 4px 0 16px;
 }
 
 .next-team {
@@ -270,28 +302,8 @@ button, input, select {
     color: var(--chilli);
 }
 
-.scoreboard {
-    list-style: none;
-    margin: 40px auto 24px;
-    padding: 0;
-    max-width: 280px;
-    display: grid;
-    gap: 4px;
-}
-
-.scoreboard__row {
-    display: flex;
-    justify-content: space-between;
-    background: var(--surface-muted);
-    border-radius: 6px;
-    padding: 8px 12px;
-    color: var(--label);
-}
-
-.scoreboard__row--winner {
-    background: var(--chilli);
-    color: var(--surface);
-    font-weight: 600;
+.leftover-time {
+    margin: 8px 0 0;
 }
 
 /* Turn */
@@ -306,7 +318,6 @@ button, input, select {
 }
 
 .turn-timer {
-    font-family: 'Fredoka', sans-serif;
     color: var(--chilli);
     font-size: 3rem;
     font-weight: 700;
@@ -320,14 +331,7 @@ button, input, select {
 }
 
 .turn-combo {
-    font-family: 'Fredoka', sans-serif;
-    color: var(--label);
     font-size: clamp(1.6rem, 8vw, 2.4rem);
     font-weight: 700;
     margin: 0;
-}
-
-.leftover-time {
-    margin: 8px 0 0;
-    color: var(--label);
 }

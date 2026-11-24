@@ -147,7 +147,8 @@
      [team-name-field]
      [custom-combo-field]
      [combo-failed-message]]]
-   [start-game-button]
-   [:button.menu-btn.menu-btn--ghost
-    {:on-click #(rf/dispatch [::events/set-active-panel :new-game])}
-    "Back"]])
+   [:div.menu
+    [start-game-button]
+    [:button.menu-btn.menu-btn--ghost
+     {:on-click #(rf/dispatch [::events/set-active-panel :new-game])}
+     "Back"]]])

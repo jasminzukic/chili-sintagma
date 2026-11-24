@@ -120,7 +120,9 @@
    (let [{:keys [teams custom-combos combos]} (:room db)
          combo-amount (get-in db [:settings :combo-amount])
          all-combos (game/merge-combos combo-amount custom-combos combos)]
-     (if-not (db/within-limits? :team-amount (count teams))
+     (if-not (and (db/within-limits? :team-amount (count teams))
+                  (or (= :loaded (get-in db [:room :combo-status]))
+                      (<= combo-amount (count custom-combos))))
        db
        (assoc db
               :game (game/new-game (:settings db)

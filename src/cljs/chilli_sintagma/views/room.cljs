@@ -134,7 +134,7 @@
 
 (defn- start-game-button []
   [:button.menu-btn.menu-btn--primary
-   {:disabled (not @(rf/subscribe [::room-subs/enough-teams?]))
+   {:disabled (not @(rf/subscribe [::room-subs/can-start?]))
     :on-click #(rf/dispatch [::room-events/start-game])}
    "Start game"])
 

@@ -17,7 +17,7 @@
      {:on-click #(rf/dispatch [::events/set-active-panel :new-game])}
      "Start new game"]
     [:button.menu-btn.menu-btn--secondary
-     "Join game"]]])
+     "Join game (SOON!)"]]])
 
 (defn main-panel []
   (let [active-panel @(rf/subscribe [::subs/active-panel])]

@@ -13,12 +13,17 @@
 
 (rf/reg-sub ::custom-combo-count :<- [::custom-combos] :-> count)
 (rf/reg-sub ::enough-teams?      :<- [::teams] :-> #(db/within-limits? :team-amount (count %)))
+(rf/reg-sub ::missing-combos
+            :<- [::custom-combos]
+            :<- [::new-game-subs/combo-amount]
+            (fn [[custom-combos combo-amount] _]
+              (max 0 (- combo-amount (count custom-combos)))))
+
 (rf/reg-sub ::can-start?
             :<- [::enough-teams?]
             :<- [::combo-status]
-            :<- [::custom-combos]
-            :<- [::new-game-subs/combo-amount]
-            (fn [[enough-teams? status custom-combos combo-amount] _]
+            :<- [::missing-combos]
+            (fn [[enough-teams? status missing] _]
               (and enough-teams?
                    (or (= :loaded status)
-                       (<= combo-amount (count custom-combos))))))
+                       (zero? missing)))))

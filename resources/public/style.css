@@ -130,6 +130,13 @@ h1, h2, h3,
     font-size: 1rem;
 }
 
+.menu-btn--small {
+    flex: none;
+    width: auto;
+    padding: 10px 18px;
+    font-size: 0.9rem;
+}
+
 
 /* New-Game */
 
@@ -180,6 +187,13 @@ h1, h2, h3,
     color: var(--chilli);
     font-size: 0.9rem;
     margin: 0;
+}
+
+.status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
 }
 
 .input-button-row {

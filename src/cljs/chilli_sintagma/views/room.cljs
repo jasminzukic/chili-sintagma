@@ -117,6 +117,21 @@
    [custom-combo-list]])
 
 ;; ==== ROOM ====
+(defn- combo-failed-message []
+  (let [missing @(rf/subscribe [::room-subs/missing-combos])
+        combo-status @(rf/subscribe [::room-subs/combo-status])]
+    (when (and (= :failed combo-status)
+               (pos? missing))
+      [:div.status-row
+       [:p.form-error (str "Couldn't load syntagmas. Try again or add "
+                           missing
+                           " more custom syntagma"
+                           (when (<= 2 missing) "s") ".")]
+       [:button.menu-btn.menu-btn--secondary.menu-btn--small
+        {:type "button"
+         :on-click #(rf/dispatch [::room-events/fetch-combos])}
+        "Try again"]])))
+
 (defn- start-game-button []
   [:button.menu-btn.menu-btn--primary
    {:disabled (not @(rf/subscribe [::room-subs/enough-teams?]))
@@ -130,7 +145,8 @@
     [:h2.panel-label "Add team names and (optionally) your own syntagmas:"]
     [:div.panel-form
      [team-name-field]
-     [custom-combo-field]]]
+     [custom-combo-field]
+     [combo-failed-message]]]
    [start-game-button]
    [:button.menu-btn.menu-btn--ghost
     {:on-click #(rf/dispatch [::events/set-active-panel :new-game])}

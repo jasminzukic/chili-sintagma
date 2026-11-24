@@ -206,13 +206,6 @@ h1, h2, h3,
     min-width: 0;
 }
 
-.input-button-row .menu-btn {
-    flex: none;
-    width: auto;
-    padding: 10px 18px;
-    font-size: 0.9rem;
-}
-
 .entry-list,
 .scoreboard {
     list-style: none;

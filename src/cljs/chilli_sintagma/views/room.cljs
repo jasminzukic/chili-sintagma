@@ -28,7 +28,7 @@
               :type        "text"
               :value       team-input
               :on-change #(rf/dispatch [::room-events/set-team-input (.. % -target -value)])}]
-     [:button.menu-btn.menu-btn--secondary {:type "submit"} "Add"]]))
+     [:button.menu-btn.menu-btn--secondary.menu-btn--small {:type "submit"} "Add"]]))
 
 (defn- team-input-error-message []
   (let [team-error @(rf/subscribe [::room-subs/team-error])]
@@ -79,7 +79,7 @@
               :placeholder "e.g. chilli syntagma"
               :value       combo-input
               :on-change #(rf/dispatch [::room-events/set-combo-input (.. % -target -value)])}]
-     [:button.menu-btn.menu-btn--secondary {:type "submit"} "Add"]]))
+     [:button.menu-btn.menu-btn--secondary.menu-btn--small {:type "submit"} "Add"]]))
 
 (defn- custom-combo-field-label []
   (let [custom-combo-count @(rf/subscribe [::room-subs/custom-combo-count])]

@@ -23,6 +23,16 @@
   (testing "first syntagma from a freshly started game"
     (is (= "a b" (game/current-combo (started-game))))))
 
+(deftest merge-combos-test
+  (testing "fill up to combo-amount with api combos that aren't custom"
+    (is (= ["x y" "a b" "c d"]
+           (game/merge-combos 3 ["x y"] ["x y" "a b" "c d" "e f"]))))
+  (testing "keep all custom combos even above combo-amount"
+    (is (= ["a b" "c d"] (game/merge-combos 1 ["a b" "c d"] ["e f"]))))
+  (testing "no api combos and no custom combos"
+    (is (empty? (game/merge-combos 10 [] [])))))
+
+
 
 (comment
   (run-tests)

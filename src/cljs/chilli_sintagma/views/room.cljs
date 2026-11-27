@@ -7,6 +7,47 @@
             [chilli-sintagma.subs.room :as room-subs]
             [chilli-sintagma.views.components :as components]))
 
+;; ==== COMMON LIST FIELD FNs ====
+(defn- list-field-input [{:keys [id placeholder input-sub on-add on-change]}]
+  (let [value @(rf/subscribe input-sub)]
+    [:form.input-button-row
+     {:on-submit #(do (.preventDefault %)
+                      (rf/dispatch on-add))}
+     [:input {:id          id
+              :type        "text"
+              :placeholder placeholder
+              :value       value
+              :on-change #(rf/dispatch (conj on-change (.. % -target -value)))}]
+     [:button.menu-btn.menu-btn--secondary.menu-btn--small {:type "submit"} "Add"]]))
+
+(defn- list-field-error [{:keys [error-sub error->message]}]
+  (when-let [error @(rf/subscribe error-sub)]
+    [:p.form-error (error->message error)]))
+
+(defn- list-field-items [{:keys [item-name show-item items-sub on-remove]
+                          :or   {show-item identity}}]
+  (let [items @(rf/subscribe items-sub)]
+    (when (seq items)
+      [:ul.entry-list
+       (map-indexed
+        (fn [i item]
+          ^{:key item}
+          [:li.entry-list-item
+           [:span (show-item item)]
+           [:button.entry-list-item__remove
+            {:type       "button"
+             :aria-label (str "Remove " item-name " " (inc i))
+             :on-click   #(rf/dispatch (conj on-remove i))}
+            "×"]])
+        items)])))
+
+(defn- list-field [{:keys [id label] :as opts}]
+  [:div.form-group
+   [:label {:for id} label]
+   [list-field-input opts]
+   [list-field-error opts]
+   [list-field-items opts]])
+
 ;; ==== TEAMS ====
 (def ^:private team-error->message
   {:too-many (str "Up to " (get-in db/limits [:team-amount :max]) " teams")

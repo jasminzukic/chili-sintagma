@@ -80,52 +80,29 @@
   {:invalid "Two words separated by space"
    :duplicate "This syntagma already exists"})
 
-(defn- custom-combo-input []
-  (let [combo-input @(rf/subscribe [::room-subs/combo-input])]
-    [:form.input-button-row
-     {:on-submit #(do (.preventDefault %)
-                      (rf/dispatch [::room-events/add-custom-combo]))}
-     [:input {:id          "custom-combo"
-              :type        "text"
-              :placeholder "e.g. chilli syntagma"
-              :value       combo-input
-              :on-change #(rf/dispatch [::room-events/set-combo-input (.. % -target -value)])}]
-     [:button.menu-btn.menu-btn--secondary.menu-btn--small {:type "submit"} "Add"]]))
+(defn- mask-combo [combo]
+  (str/replace combo #"\S" "•"))
 
 (defn- custom-combo-field-label []
   (let [custom-combo-count @(rf/subscribe [::room-subs/custom-combo-count])]
-    [:label {:for "custom-combo"}
-     (if (pos? custom-combo-count)
-       (str "Custom syntagmas (" custom-combo-count " added)")
-       "Add your own custom syntagmas")]))
-
-(defn- custom-combo-input-error-message []
-  (let [combo-error @(rf/subscribe [::room-subs/combo-error])]
-    (when combo-error
-      [:p.form-error (combo-input-error->message combo-error)])))
-
-(defn- custom-combo-list []
-  (let [custom-combos @(rf/subscribe [::room-subs/custom-combos])]
-    (when (seq custom-combos)
-      [:ul.entry-list
-       (map-indexed
-        (fn [i combo]
-          ^{:key i}
-          [:li.entry-list-item
-           [:span (str/replace combo #"\S" "•")]
-           [:button.entry-list-item__remove
-            {:type "button"
-             :aria-label (str "Remove syntagma " (inc i))
-             :on-click #(rf/dispatch [::room-events/remove-custom-combo i])}
-            "×"]])
-        custom-combos)])))
+    (if (pos? custom-combo-count)
+      (str "Custom syntagmas (" custom-combo-count " added)")
+      "Add your own custom syntagmas")))
 
 (defn- custom-combo-field []
-  [:div.form-group
-   [custom-combo-field-label]
-   [custom-combo-input]
-   [custom-combo-input-error-message]
-   [custom-combo-list]])
+  [list-field
+   {:id             "custom-combo"
+    :label          [custom-combo-field-label]
+    :placeholder    "e.g. chilli syntagma"
+    :item-name      "syntagma"
+    :show-item      mask-combo
+    :error->message combo-input-error->message
+    :input-sub      [::room-subs/combo-input]
+    :error-sub      [::room-subs/combo-error]
+    :items-sub      [::room-subs/custom-combos]
+    :on-add         [::room-events/add-custom-combo]
+    :on-change      [::room-events/set-combo-input]
+    :on-remove      [::room-events/remove-custom-combo]}])
 
 ;; ==== ROOM ====
 (defn- combo-failed-message []

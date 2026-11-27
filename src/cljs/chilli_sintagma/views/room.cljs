@@ -60,50 +60,20 @@
    :invalid "Only letters and spaces allowed"
    :duplicate "This team name already exists"})
 
-(defn- team-name-input []
-  (let [team-input @(rf/subscribe [::room-subs/team-input])]
-    [:form.input-button-row
-     {:on-submit #(do (.preventDefault %)
-                      (rf/dispatch [::room-events/add-team]))}
-     [:input {:id          "teams"
-              :type        "text"
-              :value       team-input
-              :on-change #(rf/dispatch [::room-events/set-team-input (.. % -target -value)])}]
-     [:button.menu-btn.menu-btn--secondary.menu-btn--small {:type "submit"} "Add"]]))
-
-(defn- team-input-error-message []
-  (let [team-error @(rf/subscribe [::room-subs/team-error])]
-    (when team-error
-      [:p.form-error (team-error->message team-error)])))
-
-(defn- team-name-field-label []
+(defn- team-name-field []
   (let [min-team-amount (get-in db/limits [:team-amount :min])
         max-team-amount (get-in db/limits [:team-amount :max])]
-    [:label {:for "teams"}
-     (str "Add teams (min " min-team-amount ", max " max-team-amount ")")]))
-
-(defn- team-list []
-  (let [teams @(rf/subscribe [::room-subs/teams])]
-    (when (seq teams)
-      [:ul.entry-list
-       (map-indexed
-        (fn [i team]
-          ^{:key i}
-          [:li.entry-list-item
-           [:span team]
-           [:button.entry-list-item__remove
-            {:type "button"
-             :aria-label (str "Remove team " (inc i))
-             :on-click #(rf/dispatch [::room-events/remove-team i])}
-            "×"]])
-        teams)])))
-
-(defn- team-name-field []
-  [:div.form-group
-   [team-name-field-label]
-   [team-name-input]
-   [team-input-error-message]
-   [team-list]])
+    [list-field
+     {:id             "teams"
+      :label          (str "Add teams (min " min-team-amount ", max " max-team-amount ")")
+      :item-name      "team"
+      :error->message team-error->message
+      :input-sub      [::room-subs/team-input]
+      :error-sub      [::room-subs/team-error]
+      :items-sub      [::room-subs/teams]
+      :on-add         [::room-events/add-team]
+      :on-change      [::room-events/set-team-input]
+      :on-remove      [::room-events/remove-team]}]))
 
 ;; ==== COMBOS ====
 (def ^:private combo-input-error->message

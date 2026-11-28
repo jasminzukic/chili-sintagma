@@ -73,6 +73,35 @@
     (testing "the turn still continues"
       (is (= :turn (:phase (game/act game {:type :tick :now 59999})))))))
 
+(defn- time-is-up
+  "Let the time run out without any other actions"
+  [game]
+  (game/act game {:type :tick :now (:turn-ends-at game)}))
+
+(deftest time-is-up-test
+  (let [game (time-is-up (started-game))]
+    (is (= :next-team (:phase game)))
+    (is (= "Peppers" (:name (game/current-team game))))
+    (testing "the next team gets a full turn"
+      (is (= 60 (:seconds-left game)))
+      (is (nil? (:turn-ends-at game))))
+    (testing "all combos are reshuffled"
+      (is (= (count combos) (count (:remaining game))))
+      (is (= (set combos) (set (:remaining game))))))
+  (testing "only remaining combos are reshuffled"
+    (let [game (-> (started-game)
+                   (game/act {:type :correct :now 1000})
+                   time-is-up)]
+      (is (= (disj (set combos) "a b") (set (:remaining game))))))
+  (testing "a very late tick (phone screen woke up) also ends turn"
+    (is (= :next-team (:phase (game/act (started-game) {:type :tick :now 300000})))))
+  (testing "teams wrap around"
+    (let [game (-> (started-game)
+                   time-is-up
+                   (game/act {:type :ready :now 60000})
+                   time-is-up)]
+      (is (= "Chillies" (:name (game/current-team game)))))))
+
 
 (comment
   (run-tests)

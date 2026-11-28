@@ -121,6 +121,34 @@
       (is (= 4 (count (:remaining game)))))
     (is (= :turn (:phase game)))))
 
+(deftest skip-test
+  (let [game (game/act (started-game) {:type :skip :now 1000})]
+    (testing "move skipped syntagma to the end"
+      (is (= ["c d" "e f" "g h" "i j" "a b"] (:remaining game))))
+    (testing "one skip per turn"
+      (is (false? (game/can-skip? game)))
+      (is (= game (game/act game {:type :skip :now 1000})))))
+
+  (testing "skip resets after next team is ready"
+    (let [game (-> (started-game)
+                   (game/act {:type :skip :now 1000})
+                   time-is-up
+                   (game/act {:type :ready :now 100000}))]
+      (is (false? (:skip-used? game)))))
+
+  (testing "last syntagma can't be skipped"
+    (let [game (reduce game/act (started-game) (repeat 4 {:type :correct :now 1000}))]
+      (is (= ["i j"] (:remaining game)))
+      (is (false? (game/can-skip? game)))
+      (is (= game (game/act game {:type :skip :now 1000})))))
+
+  (testing "skipped syntagma has to be guessed when it appears again"
+    (let [skipped-combo (game/act (started-game) {:type :skip :now 1000})
+          game (-> (reduce game/act skipped-combo (repeat 4 {:type :correct :now 1000})))]
+      (is (= ["a b"] (:remaining game)))
+      (is (:skip-used? game))
+      (is (= :round-intro (:phase (game/act game {:type :correct :now 10000})))))))
+
 
 (comment
   (run-tests)

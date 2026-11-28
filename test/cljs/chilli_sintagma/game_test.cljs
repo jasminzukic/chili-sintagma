@@ -61,6 +61,18 @@
   (testing "leftover time after one second"
     (is (game/leftover-time? (assoc (started-game) :seconds-left 59)))))
 
+;; ==== MORE COMPLEX TESTS USING `ACT` TO CHANGE GAME STATE ====
+;; ==== TURN ====
+(deftest tick-test
+  (let [game (started-game)]
+    (testing "60 - 10 = 50"
+      (is (= 50 (:seconds-left (game/act game {:type :tick :now 10000})))))
+    (testing "partial seconds round up"
+      (is (= 50 (:seconds-left (game/act game {:type :tick :now 10500}))))
+      (is (= 1 (:seconds-left (game/act game {:type :tick :now 59999})))))
+    (testing "the turn still continues"
+      (is (= :turn (:phase (game/act game {:type :tick :now 59999})))))))
+
 
 (comment
   (run-tests)

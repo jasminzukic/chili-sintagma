@@ -45,6 +45,21 @@
   (testing "no api combos and no custom combos"
     (is (empty? (game/merge-combos 10 [] [])))))
 
+(deftest next-team-test
+  (testing "name of the second team from a freshly started game"
+    (is (= "Peppers" (:name (game/next-team (started-game)))))))
+
+(deftest can-skip-test
+  (testing "can skip the first combo?"
+    (is (game/can-skip? (started-game))))
+  (testing "can skip when only one combo left?"
+    (is (false? (game/can-skip? (assoc (started-game) :remaining ["a b"]))))))
+
+(deftest leftover-time-test
+  (testing "no leftover time at the beginning of turn"
+    (is (false? (game/leftover-time? (started-game)))))
+  (testing "leftover time after one second"
+    (is (game/leftover-time? (assoc (started-game) :seconds-left 59)))))
 
 
 (comment

@@ -102,6 +102,16 @@
                    time-is-up)]
       (is (= "Chillies" (:name (game/current-team game)))))))
 
+(deftest next-team-ready-test
+  (let [game (-> (started-game)
+                 (game/act {:type :skip :now 1000})
+                 time-is-up
+                 (game/act {:type :ready :now 70000}))]
+    (is (= :turn (:phase game)))
+    (is (= 130000 (:turn-ends-at game)))
+    (testing "next team can also skip"
+      (is (false? (:skip-used? game))))))
+
 
 (comment
   (run-tests)

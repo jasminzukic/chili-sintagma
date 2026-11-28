@@ -149,6 +149,24 @@
       (is (:skip-used? game))
       (is (= :round-intro (:phase (game/act game {:type :correct :now 10000})))))))
 
+(deftest late-action-test
+  (testing "guessing after deadline doesn't count"
+    (let [game (game/act (started-game) {:type :correct :now 60000})]
+      (is (= :next-team (:phase game)))
+      (is (every? zero? (map :score (:teams game))))))
+  (testing "skipping too late ends turn instead"
+    (let [game (game/act (started-game) {:type :skip :now 60000})]
+      (is (= :next-team (:phase game)))
+      (is (= "Peppers" (:name (game/current-team game))))
+      (is (game/can-skip? game))))
+  (testing "a late last guess doesn't end round"
+    (let [game (-> (reduce game/act (started-game) (repeat 4 {:type :correct :now 1000}))
+                   (game/act {:type :correct :now 60000}))]
+      (is (= :next-team (:phase game)))
+      (is (= 0 (:round game)))
+      (is (= ["i j"] (:remaining game)))
+      (is (= 4 (:score (first (:teams game))))))))
+
 
 (comment
   (run-tests)

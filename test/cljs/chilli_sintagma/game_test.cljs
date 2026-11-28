@@ -8,6 +8,19 @@
   (-> (game/new-game {:turn-duration 60} ["Chillies" "Peppers"] combos)
       (game/act {:type :ready :now 0})))
 
+(deftest start-game-test
+  (let [game (started-game)]
+    (is (= 0 (:team-idx game)))
+    (is (= 0 (:round game)))
+    (is (= :turn (:phase game)))
+    (is (= 60 (:seconds-left game)))
+    (is (= 60 (:turn-duration game)))
+    (is (= 60000 (:turn-ends-at game)))
+    (is (false? (:skip-used? game)))
+    (is (= ["a b" "c d" "e f" "g h" "i j"] (:combos game)))
+    (is (= ["a b" "c d" "e f" "g h" "i j"] (:remaining game)))
+    (is (= [{:name "Chillies", :score 0} {:name "Peppers", :score 0}] (:teams game)))))
+
 ;; ===== SIMPLE TESTS =====
 (deftest current-round-test
   (testing "name of the round from a freshly started game"

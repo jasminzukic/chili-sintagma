@@ -112,6 +112,15 @@
     (testing "next team can also skip"
       (is (false? (:skip-used? game))))))
 
+(deftest correct-test
+  (let [game (game/act (started-game) {:type :correct :now 1000})]
+    (testing "current team gets a point"
+      (is (= 1 (:score (game/current-team game)))))
+    (testing "next syntagma comes up"
+      (is (= "c d" (game/current-combo game)))
+      (is (= 4 (count (:remaining game)))))
+    (is (= :turn (:phase game)))))
+
 
 (comment
   (run-tests)

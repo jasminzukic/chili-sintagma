@@ -191,6 +191,23 @@
       (is (= ["i j"] (:remaining game)))
       (is (= 4 (:score (first (:teams game))))))))
 
+(deftest action-phase-mismatch-test
+  (let [game (new-game)]
+    (testing "round intro: only :ready and :pass do something"
+      (doseq [type [:correct :skip :pass :tick :unknown]]
+        (is (= game (game/act game {:type type :now 0})) (str type)))))
+  (let [game (started-game)]
+    (testing "turn: no :ready or :pass"
+      (doseq [type [:ready :pass :unknown]]
+        (is (= game (game/act game {:type type :now 0})) (str type)))))
+  (let [game (time-is-up (started-game))]
+    (testing "next team: only :ready does something"
+      (doseq [type [:correct :skip :pass :tick :unknown]]
+        (is (= game (game/act game {:type type :now 61000})) (str type)))))
+  (let [game (finished-game)]
+    (testing "game over: nothing does anything"
+      (doseq [type [:ready :correct :skip :pass :tick :unknown]]
+        (is (= game (game/act game {:type type :now 300000})) (str type))))))
 
 (comment
   (run-tests)

@@ -4,9 +4,33 @@
 
 (def combos ["a b" "c d" "e f" "g h" "i j"])
 
+(defn- new-game []
+  (game/new-game {:turn-duration 60} ["Chillies" "Peppers"] combos))
+
 (defn- started-game []
-  (-> (game/new-game {:turn-duration 60} ["Chillies" "Peppers"] combos)
+  (-> (new-game)
       (game/act {:type :ready :now 0})))
+
+;;==== Finish game ====
+(defn- guess-all
+  "Guesses every remaining syntagma, all at `now`."
+  [game now]
+  (reduce game/act game (repeat (count (:remaining game)) {:type :correct :now now})))
+
+(defn- round-ended-at
+  "Plays through the whole round using `now` amount of time"
+  [now]
+  (guess-all (started-game) now))
+
+(defn- finished-game
+  "Plays all three rounds"
+  []
+  (-> (round-ended-at 50000)                ; 10 s left
+      (game/act {:type :ready :now 100000}) ; ends at 110000
+      (guess-all 105000)                    ; 5 s left
+      (game/act {:type :ready :now 200000}) ; ends at 205000
+      (guess-all 201000)))
+;;=====================
 
 (deftest start-game-test
   (let [game (started-game)]

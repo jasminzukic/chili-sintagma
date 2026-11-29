@@ -271,6 +271,19 @@
     (is (empty? (:remaining game)))
     (is (nil? (game/current-combo game)))))
 
+;; ==== SCOREBOARD ====
+(defn- with-scores
+  [& scores]
+  {:teams (into [] (map-indexed (fn [i score] {:name (str "Team " i) :score score})
+                                scores))})
+
+(deftest scoreboard-test
+  (testing "sort teams by score descending"
+    (is (= [3 2 1] (map :score (game/scoreboard (with-scores 1 3 2))))))
+  (testing "show only top 5"
+    (is (= [7 6 5 4 3]
+           (map :score (game/scoreboard (with-scores 1 2 3 4 5 6 7)))))))
+
 (comment
   (run-tests)
   )

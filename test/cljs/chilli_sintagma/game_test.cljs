@@ -220,6 +220,19 @@
   (testing "full turn is always longer than max-pass-seconds"
     (is (< game/max-pass-seconds (get-in db/limits [:turn-duration :min])))))
 
+(deftest pass-test
+  (let [game (round-ended-at 50000)]
+    (is (= :round-intro (:phase game)))
+    (is (= 10 (:seconds-left game)))
+    (let [passed (game/act game {:type :pass :now 51000})]
+      (is (= "Peppers" (:name (game/current-team passed))))
+      (is (= 60 (:seconds-left passed)))
+      (is (= :round-intro (:phase passed)))
+      (is (= 111000 (:turn-ends-at (game/act passed {:type :ready :now 51000}))))))
+  (testing "pass doesn't work with 15 seconds or more"
+    (let [game (round-ended-at 45000)]
+      (is (= game (game/act game {:type :pass :now 45000}))))))
+
 (comment
   (run-tests)
   )

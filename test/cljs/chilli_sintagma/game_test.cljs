@@ -1,5 +1,6 @@
 (ns chilli-sintagma.game-test
   (:require [cljs.test :refer [deftest is testing run-tests]]
+            [chilli-sintagma.db :as db]
             [chilli-sintagma.game :as game]))
 
 (def combos ["a b" "c d" "e f" "g h" "i j"])
@@ -208,6 +209,16 @@
     (testing "game over: nothing does anything"
       (doseq [type [:ready :correct :skip :pass :tick :unknown]]
         (is (= game (game/act game {:type type :now 300000})) (str type))))))
+
+(deftest can-pass-test
+  (testing "new game. team not ready yet"
+    (is (false? (game/can-pass? (new-game)))))
+  (testing "under 15 seconds leftover"
+    (is (true? (game/can-pass? (round-ended-at 46000)))))
+  (testing "15 seconds leftover"
+    (is (false? (game/can-pass? (round-ended-at 45000)))))
+  (testing "full turn is always longer than max-pass-seconds"
+    (is (< game/max-pass-seconds (get-in db/limits [:turn-duration :min])))))
 
 (comment
   (run-tests)

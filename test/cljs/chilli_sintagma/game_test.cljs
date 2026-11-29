@@ -233,6 +233,44 @@
     (let [game (round-ended-at 45000)]
       (is (= game (game/act game {:type :pass :now 45000}))))))
 
+
+;; ==== ROUNDS ====
+(deftest round-end-test
+  (let [game (round-ended-at 50000)]
+    (testing "next round starts with round-intro"
+      (is (= :round-intro (:phase game)))
+      (is (= 1 (:round game)))
+      (is (= "Silent Charades" (:name (game/current-round game)))))
+    (testing "team that ended the round, starts the next one with leftover time"
+      (is (= "Chillies" (:name (game/current-team game))))
+      (is (= 10 (:seconds-left game)))
+      (is (nil? (:turn-ends-at game))))
+    (testing "syntagmas are reshuffled"
+      (is (= (set combos) (set (:remaining game))))
+      (is (= (count combos) (count (:remaining game)))))
+    (is (= 5 (:score (game/current-team game))))
+    (testing "leftover time sets the new deadline"
+      (is (= 110000 (:turn-ends-at (game/act game {:type :ready :now 100000}))))))
+  (testing "round up partial seconds of leftover time"
+    (is (= 10 (:seconds-left (round-ended-at 50001)))))
+  (let [game (-> (started-game)
+                 time-is-up
+                 (game/act {:type :ready :now 100000})
+                 (guess-all 110000))]
+    (testing "second team starts second round"
+      (is (= 1 (:team-idx game)))
+      (is (= 50 (:seconds-left game))))))
+
+(deftest game-over-test
+  (let [game (finished-game)]
+    (is (= :game-over (:phase game)))
+    (is (= ["Chillies"] (map :name (game/winners game))))
+    (is (= [15 0] (mapv :score (:teams game))))
+    (is (= 2 (:round game)))
+    (is (nil? (:turn-ends-at game)))
+    (is (empty? (:remaining game)))
+    (is (nil? (game/current-combo game)))))
+
 (comment
   (run-tests)
   )

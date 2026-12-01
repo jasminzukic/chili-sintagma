@@ -48,3 +48,11 @@
       (let [response (get-combos bad-query-params)]
         (is (= 400 (:status response)) (pr-str bad-query-params))
         (is (string? (:error (m/decode-response-body response))) (pr-str bad-query-params))))))
+
+(deftest routes-test
+  (testing "frontend at /"
+    (is (= 200 (:status (handler/app {:request-method :get :uri "/"})))))
+  (testing "/api/combos only accepts GET"
+    (is (= 405 (:status (handler/app {:request-method :post :uri "/api/combos"})))))
+  (testing "unknown paths are 404"
+    (is (= 404 (:status (handler/app {:request-method :get :uri "/paprika"}))))))

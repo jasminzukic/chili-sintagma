@@ -8,7 +8,7 @@
   (or (env k)
       (throw (ex-info (str "Missing environment variable " var-str) {:key k}))))
 
-(def db-config
+(defn- db-config []
   {:jdbcUrl  (env! :database-url      "DATABASE_URL")
    :username (env! :database-user     "DATABASE_USER")
    :password (env! :database-password "DATABASE_PASSWORD")})
@@ -17,7 +17,7 @@
 
 (defn start! []
   (when-not @datasource
-    (let [new-datasource (connection/->pool HikariDataSource db-config)]
+    (let [new-datasource (connection/->pool HikariDataSource (db-config))]
       (.close (jdbc/get-connection new-datasource))
       (reset! datasource new-datasource)))
   @datasource)

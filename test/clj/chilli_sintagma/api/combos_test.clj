@@ -33,3 +33,18 @@
       (is (= 200 (:status (get-combos (assoc valid-params :amount combos/min-combo-amount))))))
     (testing "the maximum amount is valid"
       (is (= 200 (:status (get-combos (assoc valid-params :amount combos/max-combo-amount))))))))
+
+(deftest get-combos-bad-request-test
+  (with-redefs [combos/random-combos (fn [& _] (throw (ex-info "must not be called" {})))]
+    (doseq [bad-query-params [{}
+                              (dissoc valid-params :amount)
+                              (dissoc valid-params :language)
+                              (assoc valid-params :language "xx")
+                              (assoc valid-params :amount -1)
+                              (assoc valid-params :amount (dec combos/min-combo-amount))
+                              (assoc valid-params :amount (inc combos/max-combo-amount))
+                              (assoc valid-params :amount "five")
+                              (assoc valid-params :amount 2.5)]]
+      (let [response (get-combos bad-query-params)]
+        (is (= 400 (:status response)) (pr-str bad-query-params))
+        (is (string? (:error (m/decode-response-body response))) (pr-str bad-query-params))))))

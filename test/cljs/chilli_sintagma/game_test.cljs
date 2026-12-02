@@ -44,7 +44,9 @@
     (is (false? (:skip-used? game)))
     (is (= ["a b" "c d" "e f" "g h" "i j"] (:combos game)))
     (is (= ["a b" "c d" "e f" "g h" "i j"] (:remaining game)))
-    (is (= [{:name "Chillies", :score 0} {:name "Peppers", :score 0}] (:teams game)))))
+    (is (= [{:name "Chillies", :score 0, :skips 0}
+            {:name "Peppers", :score 0, :skips 0}]
+           (:teams game)))))
 
 ;; ===== SIMPLE TESTS =====
 (deftest current-round-test
@@ -152,7 +154,9 @@
       (is (= ["c d" "e f" "g h" "i j" "a b"] (:remaining game))))
     (testing "one skip per turn"
       (is (false? (game/can-skip? game)))
-      (is (= game (game/act game {:type :skip :now 1000})))))
+      (is (= game (game/act game {:type :skip :now 1000}))))
+    (testing "skip count increments"
+      (is (= 1 (:skips (game/current-team game))))))
 
   (testing "skip resets after next team is ready"
     (let [game (-> (started-game)

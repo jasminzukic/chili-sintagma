@@ -10,10 +10,15 @@
 
 (def scoreboard-size 5)
 
+(defn- new-team [team-name]
+  {:name team-name
+   :score 0
+   :skips 0})
+
 (defn new-game [{:keys [turn-duration]} team-names combos]
   {:phase         :round-intro
    :round         0
-   :teams         (mapv (fn [s] {:name s :score 0}) team-names)
+   :teams         (mapv new-team team-names)
    :team-idx      0
    :combos        (vec combos)
    :remaining     (vec combos)
@@ -139,10 +144,10 @@
 
 (defmethod apply-action [:turn :skip] [game _]
   (if (can-skip? game)
-    (let [remaining (:remaining game)]
-      (assoc game
-             :remaining (conj (subvec remaining 1) (first remaining))
-             :skip-used? true))
+    (-> game
+        (update-in [:teams (:team-idx game) :skips] inc)
+        (update :remaining #(conj (subvec % 1) (first %)))
+        (assoc :skip-used? true))
     game))
 
 (defmethod apply-action :default [game _]

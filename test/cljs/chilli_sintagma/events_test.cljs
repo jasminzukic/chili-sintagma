@@ -155,6 +155,22 @@
     (testing "fetching syntagmas"
       (is (= [[:dispatch [::room-events/fetch-combos]]] @effects)))))
 
+(deftest fetch-combos-test
+  (let [db (dispatched (assoc-in (room-db [] [] :failed) [:room :combos] ["old syntagma"])
+                       [::room-events/fetch-combos])
+        [[fx-id request]] @effects]
+    (testing "old syntagmas are dropped while loading"
+      (is (= :loading (get-in db [:room :combo-status])))
+      (is (= [] (get-in db [:room :combos]))))
+    (testing "requests the amount and language from the settings"
+      (is (= :http-xhrio fx-id))
+      (is (= {:method :get
+              :uri "/api/combos"
+              :params {:language "en_us" :amount 5}
+              :on-success [::room-events/combos-loaded]
+              :on-failure [::room-events/combos-failed]}
+             (select-keys request [:method :uri :params :on-success :on-failure]))))))
+
 ;; ==== START GAME ====
 (deftest start-game-test
   (testing "enough teams and syntagmas"

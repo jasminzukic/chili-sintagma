@@ -1,9 +1,15 @@
 (ns chilli-sintagma.events-test
-  (:require [cljs.test :refer [deftest is testing]]
+  (:require [cljs.test :refer [deftest is testing use-fixtures]]
             [re-frame.core :as rf]
             [re-frame.db :refer [app-db]]
             [chilli-sintagma.db :as db]
             [chilli-sintagma.events.room :as room-events]))
+
+;; in browser console, re-frame warns on every subscribe outside of a component
+;; turn it off during tests
+(use-fixtures :once
+  {:before #(rf/set-loggers! {:warn (fn [& _])})
+   :after  #(rf/set-loggers! {:warn (.bind js/console.warn js/console)})})
 
 (defn- dispatched
   "app-db after dispatching `event` on `db`."

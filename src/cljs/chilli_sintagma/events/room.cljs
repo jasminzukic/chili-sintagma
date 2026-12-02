@@ -117,15 +117,13 @@
 (rf/reg-event-db
  ::start-game
  (fn [db _]
-   (let [{:keys [teams custom-combos combos]} (:room db)
-         combo-amount (get-in db [:settings :combo-amount])
-         all-combos (game/merge-combos combo-amount custom-combos combos)]
-     (if-not (and (db/within-limits? :team-amount (count teams))
-                  (or (= :loaded (get-in db [:room :combo-status]))
-                      (<= combo-amount (count custom-combos))))
-       db
+   (let [{:keys [teams custom-combos combos combo-status]} (:room db)
+         combo-amount (get-in db [:settings :combo-amount])]
+     (if (and (game/enough-teams? teams)
+              (game/enough-combos? combo-amount custom-combos combo-status))
        (assoc db
               :game (game/new-game (:settings db)
                                    teams
-                                   (shuffle all-combos))
-              :active-panel :game)))))
+                                   (shuffle (game/merge-combos combo-amount custom-combos combos)))
+              :active-panel :game)
+       db))))

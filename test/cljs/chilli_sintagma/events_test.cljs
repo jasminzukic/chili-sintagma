@@ -73,12 +73,36 @@
                       [:settings :combo-amount])))))
 
 ;; ==== TEAMS ====
+(defn- add-team
+  "app-db after typing `input` and adding it to a room with `teams`."
+  [teams input]
+  (-> db/default-db
+      (assoc-in [:room :teams] teams)
+      (dispatched [::room-events/set-team-input input])
+      (dispatched [::room-events/add-team])))
+
 (deftest set-team-input-test
   (let [db (dispatched (assoc-in db/default-db [:ui :team-error] :too-short)
                        [::room-events/set-team-input "ab"])]
     (is (= "ab" (get-in db [:ui :team-input])))
     (testing "typing clears the error"
       (is (nil? (get-in db [:ui :team-error]))))))
+
+(deftest add-team-test
+  (testing "valid name is added and input is cleared"
+    (let [db (add-team ["Peppers"] "Chillies")]
+      (is (= ["Peppers" "Chillies"] (get-in db [:room :teams])))
+      (is (= "" (get-in db [:ui :team-input])))
+      (is (nil? (get-in db [:ui :team-error])))))
+  (testing "whitespace is cleaned up"
+    (is (= ["Hot Chillies"] (get-in (add-team [] "  Hot   Chillies ") [:room :teams]))))
+  (testing "accept all kinds of letters"
+    (is (= ["Čili Paprike"] (get-in (add-team [] "Čili Paprike") [:room :teams])))))
+
+(deftest remove-team-test
+  (is (= ["A" "C"] (get-in (dispatched (assoc-in db/default-db [:room :teams] ["A" "B" "C"])
+                                       [::room-events/remove-team 1])
+                           [:room :teams]))))
 
 ;; ==== START GAME ====
 (deftest start-game-test

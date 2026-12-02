@@ -239,3 +239,8 @@
     (let [db (game-db)]
       (is (= db (dispatched db [::game-events/action {:type :correct}])))
       (is (= [] @effects)))))
+
+(deftest leave-game-test
+  (let [db (dispatched (game-db) [::game-events/leave-game])]
+    (is (nil? (:game db)))
+    (is (= :menu (:active-panel db)))))

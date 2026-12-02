@@ -171,6 +171,15 @@
               :on-failure [::room-events/combos-failed]}
              (select-keys request [:method :uri :params :on-success :on-failure]))))))
 
+(deftest combos-response-test
+  (testing "combos-loaded"
+    (let [db (dispatched (room-db [] [] :loading) [::room-events/combos-loaded {:combos ["x y" "z w"]}])]
+      (is (= ["x y" "z w"] (get-in db [:room :combos])))
+      (is (= :loaded (get-in db [:room :combo-status])))))
+  (testing "combos-failed"
+    (is (= :failed (get-in (dispatched (room-db [] [] :loading) [::room-events/combos-failed {:status 0}])
+                           [:room :combo-status])))))
+
 ;; ==== START GAME ====
 (deftest start-game-test
   (testing "enough teams and syntagmas"

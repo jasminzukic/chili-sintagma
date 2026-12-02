@@ -3,6 +3,7 @@
             [re-frame.core :as rf]
             [re-frame.db :refer [app-db]]
             [chilli-sintagma.db :as db]
+            [chilli-sintagma.game :as game]
             [chilli-sintagma.events.core :as events]
             [chilli-sintagma.events.new-game :as new-game-events]
             [chilli-sintagma.events.room :as room-events]
@@ -196,3 +197,11 @@
                 (room-db ["A" "B"] ["a b"] :failed)
                 (room-db ["A" "B"] [] :loading)]]
       (is (= db (dispatched db [::room-events/start-game]))))))
+
+;; ==== GAME ====
+(defn- game-db
+  "app-db with a new game (60 s turns) in its first round intro."
+  []
+  (assoc db/default-db
+         :active-panel :game
+         :game (game/new-game {:turn-duration 60} ["A" "B"] combos)))

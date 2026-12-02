@@ -1,6 +1,6 @@
 (ns chilli-sintagma.subs.room
   (:require [re-frame.core :as rf]
-            [chilli-sintagma.db :as db]
+            [chilli-sintagma.game :as game]
             [chilli-sintagma.subs.new-game :as new-game-subs]))
 
 (rf/reg-sub ::teams         :-> #(get-in % [:room :teams]))
@@ -12,18 +12,21 @@
 (rf/reg-sub ::combo-error   :-> #(get-in % [:ui :combo-error]))
 
 (rf/reg-sub ::custom-combo-count :<- [::custom-combos] :-> count)
-(rf/reg-sub ::enough-teams?      :<- [::teams] :-> #(db/within-limits? :team-amount (count %)))
+(rf/reg-sub ::enough-teams?      :<- [::teams] :-> game/enough-teams?)
 (rf/reg-sub ::missing-combos
             :<- [::custom-combos]
             :<- [::new-game-subs/combo-amount]
             (fn [[custom-combos combo-amount] _]
-              (max 0 (- combo-amount (count custom-combos)))))
+              (game/missing-combos combo-amount custom-combos)))
+(rf/reg-sub ::enough-combos?
+            :<- [::custom-combos]
+            :<- [::new-game-subs/combo-amount]
+            :<- [::combo-status]
+            (fn [[custom-combos combo-amount combo-status] _]
+              (game/enough-combos? combo-amount custom-combos combo-status)))
 
 (rf/reg-sub ::can-start?
             :<- [::enough-teams?]
-            :<- [::combo-status]
-            :<- [::missing-combos]
-            (fn [[enough-teams? status missing] _]
-              (and enough-teams?
-                   (or (= :loaded status)
-                       (zero? missing)))))
+            :<- [::enough-combos?]
+            (fn [[enough-teams? enough-combos?] _]
+              (and enough-teams? enough-combos?)))

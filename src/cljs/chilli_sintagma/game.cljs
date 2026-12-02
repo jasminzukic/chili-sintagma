@@ -1,4 +1,5 @@
-(ns chilli-sintagma.game)
+(ns chilli-sintagma.game
+  (:require [chilli-sintagma.db :as db]))
 
 (def rounds
   [{:name "Verbal Explanation"
@@ -9,6 +10,18 @@
     :rule "Say only one word related to the syntagma. You cannot say either word shown on screen."}])
 
 (def scoreboard-size 5)
+
+(defn enough-teams? [teams]
+  (db/within-limits? :team-amount (count teams)))
+
+(defn missing-combos
+  "How many syntagmas the api has to add to custom-combos"
+  [combo-amount custom-combos]
+  (max 0 (- combo-amount (count custom-combos))))
+
+(defn enough-combos? [combo-amount custom-combos combo-status]
+  (or (= :loaded combo-status)
+      (zero? (missing-combos combo-amount custom-combos))))
 
 (defn- new-team [team-name]
   {:name team-name

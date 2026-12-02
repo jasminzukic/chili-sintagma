@@ -205,3 +205,10 @@
   (assoc db/default-db
          :active-panel :game
          :game (game/new-game {:turn-duration 60} ["A" "B"] combos)))
+
+;; effects fixture runs once per deftest, so each timer case is its own deftest
+(deftest action-now-test
+  (testing "action gets time from ::now cofx"
+    (is (= (+ now 60000)
+           (get-in (dispatched (game-db) [::game-events/action {:type :ready}])
+                   [:game :turn-ends-at])))))

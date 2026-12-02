@@ -15,5 +15,4 @@
 (rf/reg-sub ::leftover-time? :<- [::game] :-> game/leftover-time?)
 (rf/reg-sub ::can-pass?      :<- [::game] :-> game/can-pass?)
 (rf/reg-sub ::next-team      :<- [::game] :-> game/next-team)
-(rf/reg-sub ::top-score      :<- [::game] :-> game/top-score)
 (rf/reg-sub ::winners        :<- [::game] :-> game/winners)

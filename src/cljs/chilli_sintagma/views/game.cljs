@@ -7,12 +7,12 @@
 
 (defn- scoreboard [{:keys [mark-winners?]}]
   (let [scores @(rf/subscribe [::game-subs/scoreboard])
-        top-score @(rf/subscribe [::game-subs/top-score])]
+        within-winner-set? (set (map :name @(rf/subscribe [::game-subs/winners])))]
     [:ol.scoreboard
      (for [{:keys [name score]} scores]
        ^{:key name}
        [:li.scoreboard__row
-        {:class (when (and mark-winners? (= score top-score))
+        {:class (when (and mark-winners? (within-winner-set? name))
                   "scoreboard__row--winner")}
         [:span name]
         [:span score]])]))

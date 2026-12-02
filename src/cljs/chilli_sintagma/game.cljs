@@ -100,18 +100,19 @@
   (and (leftover-time? game)
        (< (:seconds-left game) max-pass-seconds)))
 
+;; higher score first, then fewer skips
+(def rank-criteria (juxt (comp - :score) :skips))
+
 (defn scoreboard [game]
   (->> game
        :teams
-       (sort-by :score >)
+       (sort-by rank-criteria)
        (take scoreboard-size)))
 
-(defn top-score [game]
-  (apply max (map :score (:teams game))))
-
 (defn winners [game]
-  (let [top (top-score game)]
-    (filterv #(= top (:score %)) (:teams game))))
+  (let [teams (:teams game)
+        best (first (sort (map rank-criteria teams)))]
+    (filterv #(= best (rank-criteria %)) teams)))
 
 ;; ==== MULTIMETHODS ====
 (defmulti apply-action

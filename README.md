@@ -22,4 +22,5 @@ A Web app for a party game where teams try to guess adjective-noun pairs (syntag
 - next round begins with the same syntagmas as in the beginning of the game
 - next round begins with the same team that ended the previous round 
 - next round's first team starts with only the remaining time from previous round
-- when the last round finishes, the team with the total amount of points wins
+- when the last round finishes, the team with most points wins
+  - if there are ties in scores, then the team with fewer skips wins

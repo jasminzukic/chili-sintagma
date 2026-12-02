@@ -4,6 +4,7 @@
             [re-frame.db :refer [app-db]]
             [chilli-sintagma.db :as db]
             [chilli-sintagma.events.core :as events]
+            [chilli-sintagma.events.new-game :as new-game-events]
             [chilli-sintagma.events.room :as room-events]
             [chilli-sintagma.events.game :as game-events]))
 
@@ -61,6 +62,15 @@
 ;; ==== CORE ====
 (deftest set-active-panel-test
   (is (= :room (:active-panel (dispatched db/default-db [::events/set-active-panel :room])))))
+
+;; ==== NEW GAME ====
+(deftest set-settings-field-test
+  (testing "stores value"
+    (is (= 30 (get-in (dispatched db/default-db [::new-game-events/set-settings-field :turn-duration 30])
+                      [:settings :turn-duration]))))
+  (testing "cleared input stores nil"
+    (is (nil? (get-in (dispatched db/default-db [::new-game-events/set-settings-field :combo-amount nil])
+                      [:settings :combo-amount])))))
 
 ;; ==== START GAME ====
 (deftest start-game-test

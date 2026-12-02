@@ -233,3 +233,9 @@
       (is (= :next-team (get-in (dispatched db [::game-events/action {:type :tick}])
                                 [:game :phase])))
       (is (= [[::game-events/stop-timer nil]] @effects)))))
+
+(deftest action-wrong-phase-test
+  (testing "wrong-phase action does nothing"
+    (let [db (game-db)]
+      (is (= db (dispatched db [::game-events/action {:type :correct}])))
+      (is (= [] @effects)))))

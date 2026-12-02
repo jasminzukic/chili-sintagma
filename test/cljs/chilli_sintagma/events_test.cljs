@@ -218,6 +218,13 @@
     (dispatched (game-db) [::game-events/action {:type :ready}])
     (is (= [[::game-events/start-timer nil]] @effects))))
 
+(deftest action-keep-timer-test
+  (testing "action during turn leaves timer alone"
+    (let [db (dispatched (game-db) [::game-events/action {:type :ready}])]
+      (reset! effects [])
+      (dispatched db [::game-events/action {:type :correct}])
+      (is (= [] @effects)))))
+
 (deftest action-stop-timer-test
   (testing "time running out stops the timer"
     (let [db (-> (game-db)

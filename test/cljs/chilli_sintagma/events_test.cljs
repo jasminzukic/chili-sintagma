@@ -3,6 +3,7 @@
             [re-frame.core :as rf]
             [re-frame.db :refer [app-db]]
             [chilli-sintagma.db :as db]
+            [chilli-sintagma.events.core :as events]
             [chilli-sintagma.events.room :as room-events]
             [chilli-sintagma.events.game :as game-events]))
 
@@ -57,6 +58,11 @@
               :combos combos
               :combo-status combo-status)))
 
+;; ==== CORE ====
+(deftest set-active-panel-test
+  (is (= :room (:active-panel (dispatched db/default-db [::events/set-active-panel :room])))))
+
+;; ==== START GAME ====
 (deftest start-game-test
   (testing "enough teams and syntagmas"
     (let [db (dispatched (room-db ["A" "B"] [] :loaded) [::room-events/start-game])]

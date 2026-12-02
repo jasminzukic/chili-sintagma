@@ -2,16 +2,17 @@
   "name": "chilli-sintagma",
   "scripts": {
     "ancient": "clojure -Sdeps '{:deps {com.github.liquidz/antq {:mvn/version \"RELEASE\"}}}' -m antq.core",
-    "watch":        "npx shadow-cljs watch app",
-    "release":      "npx shadow-cljs release app",
+    "watch": "npx shadow-cljs watch app",
+    "release": "npx shadow-cljs release app",
     "build-report": "npx shadow-cljs run shadow.cljs.build-report app target/build-report.html",
-    "test":         "npx shadow-cljs compile test && node target/test/node-tests.js"
+    "test": "npx shadow-cljs compile test && node target/test/node-tests.js"
   },
   "dependencies": {
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
   "devDependencies": {
-    "shadow-cljs": "3.5.8"
+    "shadow-cljs": "3.5.8",
+    "xmlhttprequest": "^1.8.0"
   }
 }

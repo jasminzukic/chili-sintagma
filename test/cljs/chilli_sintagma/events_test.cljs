@@ -97,7 +97,21 @@
   (testing "whitespace is cleaned up"
     (is (= ["Hot Chillies"] (get-in (add-team [] "  Hot   Chillies ") [:room :teams]))))
   (testing "accept all kinds of letters"
-    (is (= ["Čili Paprike"] (get-in (add-team [] "Čili Paprike") [:room :teams])))))
+    (is (= ["Čili Paprike"] (get-in (add-team [] "Čili Paprike") [:room :teams]))))
+  (testing "errors"
+    (let [max-teams (get-in db/limits [:team-amount :max])
+          max-length (get-in db/limits [:team-name-length :max])]
+      (doseq [[error teams input] [[:too-short [] "A"]
+                                   [:too-long [] (apply str (repeat (inc max-length) "a"))]
+                                   [:invalid [] "Team 7"]
+                                   [:invalid [] "Chillies!"]
+                                   [:duplicate ["Chillies"] "chillies"]
+                                   [:too-many (mapv #(str "Team " (char (+ 65 %))) (range max-teams)) "Peppers"]]]
+        (let [db (add-team teams input)]
+          (is (= error (get-in db [:ui :team-error])) (str error " " input))
+          (testing "teams and input stay"
+            (is (= teams (get-in db [:room :teams])))
+            (is (= input (get-in db [:ui :team-input])))))))))
 
 (deftest remove-team-test
   (is (= ["A" "C"] (get-in (dispatched (assoc-in db/default-db [:room :teams] ["A" "B" "C"])

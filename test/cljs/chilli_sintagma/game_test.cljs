@@ -156,7 +156,9 @@
       (is (false? (game/can-skip? game)))
       (is (= game (game/act game {:type :skip :now 1000}))))
     (testing "skip count increments"
-      (is (= 1 (:skips (game/current-team game))))))
+      (is (= 1 (:skips (game/current-team game)))))
+    (testing "next team's skips count doesn't change"
+      (is (= 0 (:skips (game/next-team game))))))
 
   (testing "skip resets after next team is ready"
     (let [game (-> (started-game)
@@ -176,7 +178,24 @@
           game (-> (reduce game/act skipped-combo (repeat 4 {:type :correct :now 1000})))]
       (is (= ["a b"] (:remaining game)))
       (is (:skip-used? game))
-      (is (= :round-intro (:phase (game/act game {:type :correct :now 10000})))))))
+      (is (= :round-intro (:phase (game/act game {:type :correct :now 10000}))))))
+
+  (testing "skips add up across turns"
+    (let [game (-> (started-game)
+                   (game/act {:type :skip :now 1000})   ; Chillies
+                   time-is-up
+                   (game/act {:type :ready :now 70000})
+                   (game/act {:type :skip :now 71000})  ; Peppers
+                   time-is-up
+                   (game/act {:type :ready :now 140000})
+                   (game/act {:type :skip :now 141000}))] ; Chillies
+      (is (= [2 1] (mapv :skips (:teams game))))))
+
+  (testing "a refused skip doesn't count"
+    (let [game (-> (started-game)
+                   (game/act {:type :skip :now 1000})
+                   (game/act {:type :skip :now 2000}))]
+      (is (= 1 (:skips (game/current-team game)))))))
 
 (deftest late-action-test
   (testing "guessing after deadline doesn't count"
@@ -187,7 +206,8 @@
     (let [game (game/act (started-game) {:type :skip :now 60000})]
       (is (= :next-team (:phase game)))
       (is (= "Peppers" (:name (game/current-team game))))
-      (is (game/can-skip? game))))
+      (is (game/can-skip? game))
+      (is (every? zero? (map :skips (:teams game))))))
   (testing "a late last guess doesn't end round"
     (let [game (-> (reduce game/act (started-game) (repeat 4 {:type :correct :now 1000}))
                    (game/act {:type :correct :now 60000}))]
@@ -237,7 +257,6 @@
     (let [game (round-ended-at 45000)]
       (is (= game (game/act game {:type :pass :now 45000}))))))
 
-
 ;; ==== ROUNDS ====
 (deftest round-end-test
   (let [game (round-ended-at 50000)]
@@ -276,17 +295,43 @@
     (is (nil? (game/current-combo game)))))
 
 ;; ==== SCOREBOARD ====
+(defn- with-results
+  [& results]
+  {:teams (into [] (map-indexed
+                    (fn [i [score skips]] {:name (str "Team " i) :score score :skips skips})
+                    results))})
+
 (defn- with-scores
   [& scores]
-  {:teams (into [] (map-indexed (fn [i score] {:name (str "Team " i) :score score})
-                                scores))})
+  (apply with-results (map (fn [score] [score 0]) scores)))
+
+(defn- names [teams]
+  (mapv :name teams))
 
 (deftest scoreboard-test
   (testing "sort teams by score descending"
     (is (= [3 2 1] (map :score (game/scoreboard (with-scores 1 3 2))))))
   (testing "show only top 5"
     (is (= [7 6 5 4 3]
-           (map :score (game/scoreboard (with-scores 1 2 3 4 5 6 7)))))))
+           (map :score (game/scoreboard (with-scores 1 2 3 4 5 6 7))))))
+  (testing "equal scores so fewer skips first"
+    (is (= ["Team 1" "Team 2" "Team 0"]
+           (names (game/scoreboard (with-results [3 2] [3 0] [3 1]))))))
+  (testing "score beats skips"
+    (is (= ["Team 1" "Team 0"]
+           (names (game/scoreboard (with-results [2 0] [3 5])))))))
+
+(deftest winners-test
+  (testing "highest score wins"
+    (is (= ["Team 1"] (names (game/winners (with-results [3 0] [5 2] [4 0]))))))
+  (testing "equal top scores: fewer skips wins"
+    (is (= ["Team 1"] (names (game/winners (with-results [5 2] [5 1] [4 0]))))))
+  (testing "equal score and skips: all of them win"
+    (is (= ["Team 0" "Team 2"] (names (game/winners (with-results [5 1] [5 2] [5 1]))))))
+  (testing "a lower score with fewer skips doesn't win"
+    (is (= ["Team 0"] (names (game/winners (with-results [5 3] [4 0]))))))
+  (testing "winners are a vector"
+    (is (vector? (game/winners (with-results [5 1] [5 1]))))))
 
 (comment
   (run-tests)

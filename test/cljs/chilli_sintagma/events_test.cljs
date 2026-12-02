@@ -118,6 +118,36 @@
                                        [::room-events/remove-team 1])
                            [:room :teams]))))
 
+;; ==== CUSTOM COMBOS ====
+(defn- add-combo
+  "app-db after typing `input` and adding it to a room with `custom-combos`."
+  [custom-combos input]
+  (-> db/default-db
+      (assoc-in [:room :custom-combos] custom-combos)
+      (dispatched [::room-events/set-combo-input input])
+      (dispatched [::room-events/add-custom-combo])))
+
+(deftest add-custom-combo-test
+  (testing "valid syntagma is added and input is cleared"
+    (let [db (add-combo ["a b"] "red chilli")]
+      (is (= ["a b" "red chilli"] (get-in db [:room :custom-combos])))
+      (is (= "" (get-in db [:ui :combo-input])))))
+  (testing "syntagma is cleaned up"
+    (is (= ["red chilli"] (get-in (add-combo [] "  Red   CHILLI ") [:room :custom-combos]))))
+  (testing "errors"
+    (doseq [[error custom-combos input] [[:invalid [] "chilli"]
+                                         [:invalid [] "very red chilli"]
+                                         [:invalid [] "red chilli2"]
+                                         [:duplicate ["red chilli"] "Red Chilli"]]]
+      (let [db (add-combo custom-combos input)]
+        (is (= error (get-in db [:ui :combo-error])) (str error " " input))
+        (is (= custom-combos (get-in db [:room :custom-combos])))))))
+
+(deftest remove-custom-combo-test
+  (is (= ["a b" "e f"] (get-in (dispatched (assoc-in db/default-db [:room :custom-combos] ["a b" "c d" "e f"])
+                                           [::room-events/remove-custom-combo 1])
+                               [:room :custom-combos]))))
+
 ;; ==== START GAME ====
 (deftest start-game-test
   (testing "enough teams and syntagmas"

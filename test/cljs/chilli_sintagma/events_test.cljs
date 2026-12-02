@@ -148,6 +148,13 @@
                                            [::room-events/remove-custom-combo 1])
                                [:room :custom-combos]))))
 
+;; ==== FETCHED COMBOS ====
+(deftest create-room-test
+  (let [db (dispatched db/default-db [::room-events/create-room])]
+    (is (= :room (:active-panel db)))
+    (testing "fetching syntagmas"
+      (is (= [[:dispatch [::room-events/fetch-combos]]] @effects)))))
+
 ;; ==== START GAME ====
 (deftest start-game-test
   (testing "enough teams and syntagmas"

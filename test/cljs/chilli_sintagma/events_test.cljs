@@ -212,3 +212,17 @@
     (is (= (+ now 60000)
            (get-in (dispatched (game-db) [::game-events/action {:type :ready}])
                    [:game :turn-ends-at])))))
+
+(deftest action-start-timer-test
+  (testing "pressing 'ready' starts the timer"
+    (dispatched (game-db) [::game-events/action {:type :ready}])
+    (is (= [[::game-events/start-timer nil]] @effects))))
+
+(deftest action-stop-timer-test
+  (testing "time running out stops the timer"
+    (let [db (-> (game-db)
+                 (assoc-in [:game :phase] :turn)
+                 (assoc-in [:game :turn-ends-at] now))]
+      (is (= :next-team (get-in (dispatched db [::game-events/action {:type :tick}])
+                                [:game :phase])))
+      (is (= [[::game-events/stop-timer nil]] @effects)))))

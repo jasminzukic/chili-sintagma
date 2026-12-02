@@ -3,13 +3,40 @@
             [re-frame.core :as rf]
             [re-frame.db :refer [app-db]]
             [chilli-sintagma.db :as db]
-            [chilli-sintagma.events.room :as room-events]))
+            [chilli-sintagma.events.room :as room-events]
+            [chilli-sintagma.events.game :as game-events]))
 
 ;; in browser console, re-frame warns on every subscribe outside of a component
 ;; turn it off during tests
 (use-fixtures :once
   {:before #(rf/set-loggers! {:warn (fn [& _])})
    :after  #(rf/set-loggers! {:warn (.bind js/console.warn js/console)})})
+
+(def ^:private effects
+  "Effects the tested events asked for, as [fx-id value] pairs, instead of running them."
+  (atom []))
+
+(def ^:private now 1000)
+
+(def ^:private restore-handlers (atom nil))
+
+(defn- stub-effects
+  "Records the effects and fixes the ::now coeffect."
+  []
+  (reset! restore-handlers (rf/make-restore-fn))
+  (reset! effects [])
+  (doseq [fx-id [:http-xhrio :dispatch ::game-events/start-timer ::game-events/stop-timer]]
+    (rf/reg-fx fx-id (fn [value] (swap! effects conj [fx-id value]))))
+  (rf/reg-cofx ::game-events/now #(assoc % :now now)))
+
+(defn- restore-effects
+  "Puts back the real handlers and app-db."
+  []
+  (@restore-handlers))
+
+(use-fixtures :each
+  {:before stub-effects
+   :after  restore-effects})
 
 (defn- dispatched
   "app-db after dispatching `event` on `db`."

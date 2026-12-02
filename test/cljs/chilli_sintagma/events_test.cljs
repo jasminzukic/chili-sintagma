@@ -72,6 +72,14 @@
     (is (nil? (get-in (dispatched db/default-db [::new-game-events/set-settings-field :combo-amount nil])
                       [:settings :combo-amount])))))
 
+;; ==== TEAMS ====
+(deftest set-team-input-test
+  (let [db (dispatched (assoc-in db/default-db [:ui :team-error] :too-short)
+                       [::room-events/set-team-input "ab"])]
+    (is (= "ab" (get-in db [:ui :team-input])))
+    (testing "typing clears the error"
+      (is (nil? (get-in db [:ui :team-error]))))))
+
 ;; ==== START GAME ====
 (deftest start-game-test
   (testing "enough teams and syntagmas"

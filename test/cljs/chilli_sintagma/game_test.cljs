@@ -33,6 +33,33 @@
       (guess-all 201000)))
 ;;=====================
 
+;; ==== START RULES ====
+(deftest enough-teams-test
+  (testing "at least two teams"
+    (is (false? (game/enough-teams? [])))
+    (is (false? (game/enough-teams? ["A"])))
+    (is (true? (game/enough-teams? ["A" "B"]))))
+  (testing "team amount less than or equal to upper limit"
+    (let [max-teams (get-in db/limits [:team-amount :max])]
+      (is (true? (game/enough-teams? (map str (range max-teams)))))
+      (is (false? (game/enough-teams? (map str (range (inc max-teams)))))))))
+
+(deftest missing-combos-test
+  (testing "combo-amount minus custom syntagmas"
+    (is (= 3 (game/missing-combos 5 ["a b" "c d"]))))
+  (testing "never below zero"
+    (is (= 0 (game/missing-combos 5 (conj combos "k l"))))))
+
+(deftest enough-combos-test
+  (testing "fetched syntagmas are loaded"
+    (is (true? (game/enough-combos? 5 [] :loaded))))
+  (testing "custom syntagmas alone are enough, whatever the fetch status"
+    (doseq [status [nil :loading :failed]]
+      (is (true? (game/enough-combos? 5 combos status)) (str status))))
+  (testing "fetch not done and syntagmas missing"
+    (doseq [status [nil :loading :failed]]
+      (is (false? (game/enough-combos? 5 ["a b"] status)) (str status)))))
+
 (deftest start-game-test
   (let [game (started-game)]
     (is (= 0 (:team-idx game)))

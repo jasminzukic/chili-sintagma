@@ -433,6 +433,37 @@
     (is (= {:verbal 50000 :charades 5000 :one-word 1000}
            (round-millis (finished-game))))))
 
+(defn- combo-stat [millis skips]
+  {:millis (merge no-stats millis)
+   :skips (merge no-stats skips)})
+
+(deftest combo-stats-rows-test
+  (let [rows (game/combo-stats-rows
+              {:combo-stats {"a b" (combo-stat {:verbal 1000 :charades 2000} {:verbal 1 :one-word 1})
+                             "c d" (combo-stat {:verbal 9000} {})
+                             "g h" (combo-stat {:verbal 3000} {})
+                             "e f" (combo-stat {:verbal 3000} {})}})]
+    (testing "longest total time first, then more skips, then alphabetical"
+      (is (= ["c d" "a b" "e f" "g h"] (map :combo rows))))
+    (testing "totals over all rounds"
+      (is (= {:combo "a b" :total-millis 3000 :skips 2}
+             (select-keys (second rows) [:combo :total-millis :skips]))))
+    (testing "rounds in round order, with names"
+      (is (= [["Verbal Explanation" 1000] ["Silent Charades" 2000] ["One Word" 0]]
+             (map (juxt :name :millis) (:rounds (second rows)))))))
+  (testing "only rounds that are in the stats"
+    (is (= [:verbal :one-word]
+           (->> {:combo-stats {"a b" {:millis {:verbal 1 :one-word 2}
+                                      :skips  {:verbal 0 :one-word 0}}}}
+                game/combo-stats-rows
+                first
+                :rounds
+                (map :id)))))
+  (testing "a finished game has a row per syntagma"
+    (let [rows (game/combo-stats-rows (finished-game))]
+      (is (= (set combos) (set (map :combo rows))))
+      (is (= 56000 (reduce + (map :total-millis rows)))))))
+
 (comment
   (run-tests)
   )

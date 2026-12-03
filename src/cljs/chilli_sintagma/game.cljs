@@ -151,6 +151,20 @@
                    + (- until (:shown-at game)))
         (assoc :shown-at now))))
 
+(defn combo-stats-rows
+  "List of syntagmas and their stats.
+  Sorted by time then, if ties, skips, then alphabetically"
+  [game]
+  (->> (:combo-stats game)
+       (map (fn [[combo {:keys [millis skips]}]]
+              {:combo combo
+               :total-millis (reduce + (vals millis))
+               :skips        (reduce + (vals skips))
+               :rounds       (vec (for [{:keys [id name]} rounds
+                                        :when (contains? millis id)]
+                                    {:id id :name name :millis (get millis id)}))}))
+       (sort-by (juxt (comp - :total-millis) (comp - :skips) :combo))))
+
 ;; ==== MULTIMETHODS ====
 (defmulti apply-action
   (fn [game action] [(:phase game) (:type action)]))

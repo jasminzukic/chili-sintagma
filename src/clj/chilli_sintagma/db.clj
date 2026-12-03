@@ -27,5 +27,5 @@
     (.close ds)
     (reset! datasource nil)))
 
-(defn query [sql-params]
-  (jdbc/execute! @datasource sql-params))
+(defn query [ds sql-params]
+  (jdbc/execute! ds sql-params))

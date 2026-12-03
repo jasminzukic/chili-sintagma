@@ -6,7 +6,7 @@
 (def languages
   #{"en_us"})
 
-(defn random-combos [language amount]
+(defn random-combos [datasource language amount]
   (let [query-str
         "SELECT a.word || ' ' || n.word AS combo
          FROM (SELECT id, word, noun_number
@@ -22,8 +22,8 @@
                   OR (a.noun_number = 'singular' AND is_plural = false))
            ORDER BY random() + 0 * a.id
            LIMIT 1) n"]
-    (mapv :combo (db/query [query-str language amount language]))))
+    (mapv :combo (db/query datasource [query-str language amount language]))))
 
 (comment
-  (random-combos "en_us" 10)
+  (random-combos @db/datasource "en_us" 10)
   )

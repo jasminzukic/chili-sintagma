@@ -21,7 +21,7 @@
 
 (defn- fake-combos
   "Replacement function for random-combos"
-  [language amount]
+  [_ds language amount]
   (vec (repeat amount (str language " combo"))))
 
 (deftest get-combos-ok-test

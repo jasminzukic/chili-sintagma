@@ -196,6 +196,15 @@
                    (game/act {:type :ready :now 100000}))]
       (is (false? (:skip-used? game)))))
 
+  (testing "skip resets after next round starts"
+    (let [game (-> (started-game)
+                   (game/act {:type :skip :now 1000})
+                   (guess-all 2000)
+                   (game/act {:type :ready :now 10000}))]
+      (is (= 1 (:round game)))
+      (is (= "Chillies" (:name (game/current-team game))))
+      (is (game/can-skip? game))))
+
   (testing "last syntagma can't be skipped"
     (let [game (reduce game/act (started-game) (repeat 4 {:type :correct :now 1000}))]
       (is (= ["i j"] (:remaining game)))

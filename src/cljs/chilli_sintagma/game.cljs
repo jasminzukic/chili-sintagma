@@ -48,7 +48,8 @@
    :seconds-left  turn-duration
    :turn-ends-at  nil
    :skip-used?    false
-   :combo-stats   (new-combo-stats combos)})
+   :combo-stats   (new-combo-stats combos)
+   :shown-at      nil})
 
 (defn current-round [game]
   (get rounds (:round game)))
@@ -84,6 +85,7 @@
   (assoc game
          :phase :turn
          :turn-ends-at (+ now (* 1000 (:seconds-left game)))
+         :shown-at now
          :skip-used? false))
 
 (defn can-skip? [game]
@@ -140,6 +142,15 @@
         best (first (sort (map rank-criteria teams)))]
     (filterv #(= best (rank-criteria %)) teams)))
 
+(defn- record-time
+  "Adds current syntagma's time to stats"
+  [game now]
+  (let [until (min now (:turn-ends-at game))]
+    (-> game
+        (update-in [:combo-stats (current-combo game) :millis (round-id game)]
+                   + (- until (:shown-at game)))
+        (assoc :shown-at now))))
+
 ;; ==== MULTIMETHODS ====
 (defmulti apply-action
   (fn [game action] [(:phase game) (:type action)]))
@@ -159,19 +170,21 @@
   (let [seconds (seconds-until-end game now)]
     (if (pos? seconds)
       (assoc game :seconds-left seconds)
-      (end-turn game))))
+      (end-turn (record-time game now)))))
 
 (defmethod apply-action [:turn :correct] [game {:keys [now]}]
   (let [game (-> game
+                 (record-time now)
                  (update-in [:teams (:team-idx game) :score] inc)
                  (update :remaining subvec 1))]
     (if (empty? (:remaining game))
       (end-round game now)
       game)))
 
-(defmethod apply-action [:turn :skip] [game _]
+(defmethod apply-action [:turn :skip] [game {:keys [now]}]
   (if (can-skip? game)
     (-> game
+        (record-time now)
         (update-in [:teams (:team-idx game) :skips] inc)
         (update-in [:combo-stats (current-combo game) :skips (round-id game)] inc)
         (update :remaining #(conj (subvec % 1) (first %)))

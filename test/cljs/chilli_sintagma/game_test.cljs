@@ -385,6 +385,11 @@
 
 (def ^:private no-stats {:verbal 0 :charades 0 :one-word 0})
 
+(defn- round-millis
+  "Time of all syntagmas added up per round"
+  [game]
+  (apply merge-with + (map :millis (vals (:combo-stats game)))))
+
 (deftest combo-stats-test
   (testing "no times and no skips in the beginning"
     (is (= (zipmap combos (repeat {:millis no-stats :skips no-stats}))
@@ -399,7 +404,34 @@
     (let [game  (-> (round-ended-at 50000) (game/act {:type :ready :now 100000}))
           combo (game/current-combo game)]
       (is (= (assoc no-stats :charades 1)
-             (:skips (stats (game/act game {:type :skip :now 101000}) combo)))))))
+             (:skips (stats (game/act game {:type :skip :now 101000}) combo))))))
+
+  (testing "time on screen until guessed"
+    (let [game (-> (started-game)
+                   (game/act {:type :correct :now 3000})
+                   (game/act {:type :correct :now 5000}))]
+      (is (= (assoc no-stats :verbal 3000) (:millis (stats game "a b"))))
+      (is (= (assoc no-stats :verbal 2000) (:millis (stats game "c d"))))
+      (is (= no-stats (:millis (stats game "e f"))))))
+  (testing "time before a skip stays with the skipped syntagma"
+    (let [game (-> (started-game)
+                   (game/act {:type :skip :now 4000})
+                   (game/act {:type :correct :now 5000}))]
+      (is (= (assoc no-stats :verbal 4000) (:millis (stats game "a b"))))
+      (is (= (assoc no-stats :verbal 1000) (:millis (stats game "c d"))))))
+  (testing "time-up counts until the deadline, even on a late tick"
+    (let [game (-> (started-game)
+                   (game/act {:type :correct :now 10000})
+                   (game/act {:type :tick :now 300000}))]
+      (is (= (assoc no-stats :verbal 50000) (:millis (stats game "c d"))))))
+  (testing "time adds up over turns, separately per round"
+    (is (= (assoc no-stats :verbal 62000)
+           (round-millis (-> (started-game)
+                             time-is-up
+                             (game/act {:type :ready :now 70000})
+                             (game/act {:type :correct :now 72000})))))
+    (is (= {:verbal 50000 :charades 5000 :one-word 1000}
+           (round-millis (finished-game))))))
 
 (comment
   (run-tests)

@@ -19,8 +19,9 @@ A Web app for a party game where teams try to guess adjective-noun pairs (syntag
 | 3 | One Word | Say only one word related to the syntagma. You cannot say either word shown on screen |
 
 - round ends when all syntagmas are guessed
+- after each round, top-5 scorers are shown in a table
 - next round begins with the same syntagmas as in the beginning of the game
-- next round begins with the same team that ended the previous round 
+- next round begins with the same team that ended the previous round
 - next round's first team starts with only the remaining time from previous round
 - when the last round finishes, the team with most points wins
   - if there are ties in scores, then the team with fewer skips wins

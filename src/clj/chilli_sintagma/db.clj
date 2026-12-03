@@ -4,7 +4,7 @@
             [next.jdbc.connection :as connection])
   (:import [com.zaxxer.hikari HikariDataSource]))
 
-(defn- env! [k var-str]
+(defn env! [k var-str]
   (or (env k)
       (throw (ex-info (str "Missing environment variable " var-str) {:key k}))))
 
@@ -15,11 +15,18 @@
 
 (defonce datasource (atom nil))
 
+(defn open-pool ^HikariDataSource [config]
+  (let [^HikariDataSource ds (connection/->pool HikariDataSource config)]
+    (try
+      (.close (jdbc/get-connection ds))
+      ds
+      (catch Exception e
+        (.close ds)
+        (throw e)))))
+
 (defn start! []
   (when-not @datasource
-    (let [new-datasource (connection/->pool HikariDataSource (db-config))]
-      (.close (jdbc/get-connection new-datasource))
-      (reset! datasource new-datasource)))
+    (reset! datasource (open-pool (db-config))))
   @datasource)
 
 (defn stop! []

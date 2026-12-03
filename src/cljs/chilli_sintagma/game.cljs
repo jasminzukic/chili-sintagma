@@ -31,6 +31,12 @@
    :score 0
    :skips 0})
 
+(defn- per-round [n]
+  (zipmap (map :id rounds) (repeat n)))
+
+(defn- new-combo-stats [combos]
+  (zipmap combos (repeat {:millis (per-round 0) :skips (per-round 0)})))
+
 (defn new-game [{:keys [turn-duration]} team-names combos]
   {:phase         :round-intro
    :round         0
@@ -41,7 +47,8 @@
    :turn-duration turn-duration
    :seconds-left  turn-duration
    :turn-ends-at  nil
-   :skip-used?    false})
+   :skip-used?    false
+   :combo-stats   (new-combo-stats combos)})
 
 (defn current-round [game]
   (get rounds (:round game)))

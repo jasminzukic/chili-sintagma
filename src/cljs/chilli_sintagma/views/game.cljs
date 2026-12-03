@@ -1,6 +1,7 @@
 (ns chilli-sintagma.views.game
   (:require [clojure.string :as str]
             [re-frame.core :as rf]
+            [chilli-sintagma.format :as format]
             [chilli-sintagma.events.game :as game-events]
             [chilli-sintagma.subs.game :as game-subs]
             [chilli-sintagma.views.components :as components]))
@@ -99,12 +100,12 @@
         [:li.combo-stats__row
          [:div.combo-stats__main
           [:span.combo-stats__combo combo]
-          [:span.combo-stats__total total-millis]
+          [:span.combo-stats__total (format/millis->clock total-millis)]
           [:span.combo-stats__skips (str skips (if (= 1 skips) " skip" " skips"))]]
          [:div.combo-stats__rounds
           (for [{:keys [id short-name millis]} rounds]
             ^{:key id}
-            [:span (str short-name " " millis)])]])]]))
+            [:span (str short-name " " (format/millis->clock millis))])]])]]))
 
 (defn- game-over []
   (let [winners @(rf/subscribe [::game-subs/winners])]

@@ -125,7 +125,9 @@
       (is (= 50 (:seconds-left (game/act game {:type :tick :now 10500}))))
       (is (= 1 (:seconds-left (game/act game {:type :tick :now 59999})))))
     (testing "the turn still continues"
-      (is (= :turn (:phase (game/act game {:type :tick :now 59999})))))))
+      (is (= :turn (:phase (game/act game {:type :tick :now 59999})))))
+    (testing "only seconds-left changes"
+      (is (= (assoc game :seconds-left 50) (game/act game {:type :tick :now 10000}))))))
 
 (defn- time-is-up
   "Let the time run out without any other actions"

@@ -102,7 +102,7 @@
     (is (= ["a b" "c d"] (game/merge-combos 1 ["a b" "c d"] ["e f"]))))
   (testing "no api combos and no custom combos"
     (is (empty? (game/merge-combos 10 [] []))))
-  (testing "api doesn't returnt enough combos"
+  (testing "api doesn't return enough combos"
     (is (= ["x y" "a b"] (game/merge-combos 4 ["x y"] ["a b" "x y"]))))
   (testing "amount 0 keeps only custom combos"
     (is (= [] (game/merge-combos 0 [] ["a b"])))

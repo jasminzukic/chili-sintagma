@@ -101,13 +101,14 @@
     (is (= ["Čili Paprike"] (get-in (add-team [] "Čili Paprike") [:room :teams]))))
   (testing "errors"
     (let [max-teams (get-in db/limits [:team-amount :max])
-          max-length (get-in db/limits [:team-name-length :max])]
+          max-length (get-in db/limits [:team-name-length :max])
+          full-teams (mapv #(str "Team " %) (range max-teams))]
       (doseq [[error teams input] [[:too-short [] "A"]
                                    [:too-long [] (apply str (repeat (inc max-length) "a"))]
                                    [:invalid [] "Team 7"]
                                    [:invalid [] "Chillies!"]
                                    [:duplicate ["Chillies"] "chillies"]
-                                   [:too-many (mapv #(str "Team " (char (+ 65 %))) (range max-teams)) "Peppers"]]]
+                                   [:too-many full-teams "Peppers"]]]
         (let [db (add-team teams input)]
           (is (= error (get-in db [:ui :team-error])) (str error " " input))
           (testing "teams and input stay"
@@ -136,13 +137,16 @@
   (testing "syntagma is cleaned up"
     (is (= ["red chilli"] (get-in (add-combo [] "  Red   CHILLI ") [:room :custom-combos]))))
   (testing "errors"
-    (doseq [[error custom-combos input] [[:invalid [] "chilli"]
-                                         [:invalid [] "very red chilli"]
-                                         [:invalid [] "red chilli2"]
-                                         [:duplicate ["red chilli"] "Red Chilli"]]]
-      (let [db (add-combo custom-combos input)]
-        (is (= error (get-in db [:ui :combo-error])) (str error " " input))
-        (is (= custom-combos (get-in db [:room :custom-combos])))))))
+    (let [max-combos (get-in db/limits [:combo-amount :max])
+          full-custom-combos (mapv #(str "combo " %) (range max-combos))]
+      (doseq [[error custom-combos input] [[:invalid [] "chilli"]
+                                           [:invalid [] "very red chilli"]
+                                           [:invalid [] "red chilli2"]
+                                           [:duplicate ["red chilli"] "Red Chilli"]
+                                           [:too-many full-custom-combos "new combo"]]]
+        (let [db (add-combo custom-combos input)]
+          (is (= error (get-in db [:ui :combo-error])) (str error " " input))
+          (is (= custom-combos (get-in db [:room :custom-combos]))))))))
 
 (deftest remove-custom-combo-test
   (is (= ["a b" "e f"] (get-in (dispatched (assoc-in db/default-db [:room :custom-combos] ["a b" "c d" "e f"])

@@ -77,7 +77,8 @@
 
 ;; ==== COMBOS ====
 (def ^:private combo-input-error->message
-  {:invalid "Two words separated by space"
+  {:too-many (str "Up to " (get-in db/limits [:combo-amount :max]) " syntagmas")
+   :invalid "Two words separated by space"
    :duplicate "This syntagma already exists"})
 
 (defn- mask-combo [combo]

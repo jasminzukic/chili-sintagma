@@ -58,6 +58,9 @@
 
 (defn- combo-error [combo-input custom-combos]
   (cond
+    (<= (get-in db/limits [:combo-amount :max]) (count custom-combos))
+    :too-many
+
     (not (re-matches #"(?u)\p{L}+ \p{L}+" combo-input))
     :invalid
 

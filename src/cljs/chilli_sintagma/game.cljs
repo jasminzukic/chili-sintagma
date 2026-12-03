@@ -53,6 +53,9 @@
 (defn current-round [game]
   (get rounds (:round game)))
 
+(defn- round-id [game]
+  (:id (current-round game)))
+
 (defn current-team [game]
   (get-in game [:teams (:team-idx game)]))
 
@@ -170,6 +173,7 @@
   (if (can-skip? game)
     (-> game
         (update-in [:teams (:team-idx game) :skips] inc)
+        (update-in [:combo-stats (current-combo game) :skips (round-id game)] inc)
         (update :remaining #(conj (subvec % 1) (first %)))
         (assoc :skip-used? true))
     game))

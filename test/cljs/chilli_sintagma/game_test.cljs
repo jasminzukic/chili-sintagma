@@ -379,6 +379,28 @@
   (testing "winners are a vector"
     (is (vector? (game/winners (with-results [5 1] [5 1]))))))
 
+;; ==== STATS ====
+(defn- stats [game combo]
+  (get-in game [:combo-stats combo]))
+
+(def ^:private no-stats {:verbal 0 :charades 0 :one-word 0})
+
+(deftest combo-stats-test
+  (testing "no times and no skips in the beginning"
+    (is (= (zipmap combos (repeat {:millis no-stats :skips no-stats}))
+           (:combo-stats (new-game)))))
+  (testing "skip is counted only for the skipped syntagma from the current round"
+    (let [game (game/act (started-game) {:type :skip :now 4000})]
+      (is (= (assoc no-stats :verbal 1) (:skips (stats game "a b"))))
+      (is (= no-stats (:skips (stats game "c d"))))))
+  (testing "late skip isn't counted"
+    (is (= no-stats (:skips (stats (game/act (started-game) {:type :skip :now 60000}) "a b")))))
+  (testing "a skip in a later round counts for that round"
+    (let [game  (-> (round-ended-at 50000) (game/act {:type :ready :now 100000}))
+          combo (game/current-combo game)]
+      (is (= (assoc no-stats :charades 1)
+             (:skips (stats (game/act game {:type :skip :now 101000}) combo)))))))
+
 (comment
   (run-tests)
   )

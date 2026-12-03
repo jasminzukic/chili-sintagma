@@ -68,6 +68,11 @@
     (is (= 1 (sub {:game (game/new-game {:turn-duration 60} ["A" "B"] combos)}
                   [::game-subs/round-number])))))
 
+(deftest combo-stats-rows-test
+  (testing "one row per syntagma of the running game"
+    (is (= 2 (count (sub {:game (game/new-game {:turn-duration 60} ["A" "B"] ["a b" "c d"])}
+                         [::game-subs/combo-stats-rows]))))))
+
 (comment
   (run-tests)
   )

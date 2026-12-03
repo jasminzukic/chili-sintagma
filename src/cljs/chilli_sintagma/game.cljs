@@ -2,11 +2,14 @@
   (:require [chilli-sintagma.db :as db]))
 
 (def rounds
-  [{:name "Verbal Explanation"
+  [{:id :verbal
+    :name "Verbal Explanation"
     :rule "Explain by talking. You cannot say either word shown on screen."}
-   {:name "Silent Charades"
+   {:id :charades
+    :name "Silent Charades"
     :rule "No sounds. Body language and gestures only."}
-   {:name "One Word"
+   {:id :one-word
+    :name "One Word"
     :rule "Say only one word related to the syntagma. You cannot say either word shown on screen."}])
 
 (def scoreboard-size 5)

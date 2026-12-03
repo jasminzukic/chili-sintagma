@@ -89,6 +89,23 @@
     [team-info]]
    [ready-actions]])
 
+(defn- combo-stats []
+  (let [rows @(rf/subscribe [::game-subs/combo-stats-rows])]
+    [:section.scores
+     [:h3.panel-label "Syntagma statistics"]
+     [:ol.combo-stats
+      (for [{:keys [combo total-millis skips rounds]} rows]
+        ^{:key combo}
+        [:li.combo-stats__row
+         [:div.combo-stats__main
+          [:span.combo-stats__combo combo]
+          [:span.combo-stats__total total-millis]
+          [:span.combo-stats__skips (str skips (if (= 1 skips) " skip" " skips"))]]
+         [:div.combo-stats__rounds
+          (for [{:keys [id name millis]} rounds]
+            ^{:key id}
+            [:span (str name " " millis)])]])]]))
+
 (defn- game-over []
   (let [winners @(rf/subscribe [::game-subs/winners])]
     [:div.page
@@ -104,7 +121,8 @@
       [scoreboard {:mark-winners? true}]]
      [:button.menu-btn.menu-btn--primary
       {:on-click #(rf/dispatch [::game-events/leave-game])}
-      "Main menu"]]))
+      "Main menu"]
+     [combo-stats]]))
 
 (defn game-panel []
   (case @(rf/subscribe [::game-subs/phase])

@@ -342,3 +342,51 @@ h1, h2, h3,
     font-weight: 700;
     margin: 0;
 }
+
+/* COMBO STATS */
+.combo-stats {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 4px;
+    text-align: left;
+}
+
+.combo-stats__row {
+    background: var(--surface-muted);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+}
+
+.combo-stats__main {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.combo-stats__combo {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--font-display);
+}
+
+.combo-stats__total {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.combo-stats__skips,
+.combo-stats__rounds {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.combo-stats__rounds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+}

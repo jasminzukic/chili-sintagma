@@ -77,8 +77,9 @@
 
 ;; ===== SIMPLE TESTS =====
 (deftest current-round-test
-  (testing "name and id of the round from a freshly started game"
+  (testing "name, short-name and id of the round from a freshly started game"
     (is (= "Verbal Explanation" (:name (game/current-round (started-game)))))
+    (is (= "Verbal" (:short-name (game/current-round (started-game)))))
     (is (= :verbal (:id (game/current-round (started-game))))))
   (testing "round ids are unique"
     (is (apply distinct? (map :id game/rounds)))))
@@ -449,8 +450,8 @@
       (is (= {:combo "a b" :total-millis 3000 :skips 2}
              (select-keys (second rows) [:combo :total-millis :skips]))))
     (testing "rounds in round order, with names"
-      (is (= [["Verbal Explanation" 1000] ["Silent Charades" 2000] ["One Word" 0]]
-             (map (juxt :name :millis) (:rounds (second rows)))))))
+      (is (= [["Verbal" 1000] ["Charades" 2000] ["One word" 0]]
+             (map (juxt :short-name :millis) (:rounds (second rows)))))))
   (testing "only rounds that are in the stats"
     (is (= [:verbal :one-word]
            (->> {:combo-stats {"a b" {:millis {:verbal 1 :one-word 2}

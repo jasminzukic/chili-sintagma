@@ -102,9 +102,9 @@
           [:span.combo-stats__total total-millis]
           [:span.combo-stats__skips (str skips (if (= 1 skips) " skip" " skips"))]]
          [:div.combo-stats__rounds
-          (for [{:keys [id name millis]} rounds]
+          (for [{:keys [id short-name millis]} rounds]
             ^{:key id}
-            [:span (str name " " millis)])]])]]))
+            [:span (str short-name " " millis)])]])]]))
 
 (defn- game-over []
   (let [winners @(rf/subscribe [::game-subs/winners])]

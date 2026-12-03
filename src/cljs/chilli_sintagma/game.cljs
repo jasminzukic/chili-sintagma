@@ -4,12 +4,15 @@
 (def rounds
   [{:id :verbal
     :name "Verbal Explanation"
+    :short-name "Verbal"
     :rule "Explain by talking. You cannot say either word shown on screen."}
    {:id :charades
     :name "Silent Charades"
+    :short-name "Charades"
     :rule "No sounds. Body language and gestures only."}
    {:id :one-word
     :name "One Word"
+    :short-name "One word"
     :rule "Say only one word related to the syntagma. You cannot say either word shown on screen."}])
 
 (def scoreboard-size 5)
@@ -160,9 +163,9 @@
               {:combo combo
                :total-millis (reduce + (vals millis))
                :skips        (reduce + (vals skips))
-               :rounds       (vec (for [{:keys [id name]} rounds
+               :rounds       (vec (for [{:keys [id short-name]} rounds
                                         :when (contains? millis id)]
-                                    {:id id :name name :millis (get millis id)}))}))
+                                    {:id id :short-name short-name :millis (get millis id)}))}))
        (sort-by (juxt (comp - :total-millis) (comp - :skips) :combo))))
 
 ;; ==== MULTIMETHODS ====

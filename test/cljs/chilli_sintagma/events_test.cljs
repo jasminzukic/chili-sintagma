@@ -245,6 +245,15 @@
       (is (= [] @effects)))))
 
 (deftest leave-game-test
-  (let [db (dispatched (game-db) [::game-events/leave-game])]
+  (let [db (dispatched (assoc (room-db ["A" "B"] ["k l"] :loaded)
+                              :active-panel :game
+                              :game (game/new-game {:turn-duration 60} ["A" "B"] combos))
+                       [::game-events/leave-game])]
     (is (nil? (:game db)))
-    (is (= :menu (:active-panel db)))))
+    (is (= :menu (:active-panel db)))
+    (testing "fetched and custom syntagmas are cleared"
+      (is (= [] (get-in db [:room :combos])))
+      (is (= [] (get-in db [:room :custom-combos])))
+      (is (nil? (get-in db [:room :combo-status]))))
+    (testing "teams are kept"
+      (is (= ["A" "B"] (get-in db [:room :teams]))))))

@@ -42,4 +42,9 @@
 (rf/reg-event-fx
  ::leave-game
  (fn [{:keys [db]} _]
-   {:db (assoc db :game nil :active-panel :menu)}))
+   {:db (-> db
+            (assoc :game nil :active-panel :menu)
+            (update :room assoc
+                    :combos []
+                    :custom-combos []
+                    :combo-status nil))}))

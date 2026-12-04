@@ -353,6 +353,26 @@ h1, h2, h3,
     text-align: left;
 }
 
+.combo-stats-details summary {
+    list-style: none;
+    cursor: pointer;
+}
+
+.combo-stats-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.combo-stats-details .panel-label::before {
+    content: "▸";
+    display: inline-block;
+    margin-right: 6px;
+    transition: transform 0.15s;
+}
+
+.combo-stats-details[open] .panel-label::before {
+    transform: rotate(90deg);
+}
+
 .combo-stats__row {
     background: var(--surface-muted);
     border-radius: var(--radius-sm);

@@ -92,8 +92,9 @@
 
 (defn- combo-stats []
   (let [rows @(rf/subscribe [::game-subs/combo-stats-rows])]
-    [:section.scores
-     [:h3.panel-label "Syntagma statistics"]
+    [:details.scores.combo-stats-details
+     [:summary
+      [:h3.panel-label "Game statistics"]]
      [:ol.combo-stats
       (for [{:keys [combo total-millis skips rounds]} rows]
         ^{:key combo}

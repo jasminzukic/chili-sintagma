@@ -6,9 +6,13 @@
 
 (use-fixtures :once test-db/with-test-db)
 
-(def ^:private allowed-en
-  "Every en_us combo the seed allows: \"any\" adjectives with both nouns, the others with one."
-  #{"red chilli" "red peppers" "hot chilli" "hot peppers" "tiny chilli" "many peppers"})
+(def ^:private allowed
+  "Every combo the seed allows."
+  {"en_us" #{"red chilli" "red peppers" "hot chilli" "hot peppers" "tiny chilli" "many peppers"}
+   "es" #{"chile picante" "salsa picante" "chile rojo" "salsa roja"}})
+
+(def ^:private es-lemma
+  {"picante" "picante", "rojo" "rojo", "roja" "rojo"})
 
 (defn- random-combos [language amount]
   (combos/random-combos test-db/*ds* language amount))
@@ -21,9 +25,10 @@
     (is (= 2 (count (random-combos "en_us" 2)))))
   (testing "each adjective is used once, so at most one combo per adjective"
     (is (= #{"red" "hot" "tiny" "many"}
-           (set (map (comp first words) (random-combos "en_us" combos/max-combo-amount))))))
-  (testing "only number-matching combos in the requested language"
+           (set (map (comp first words) (random-combos "en_us" combos/max-combo-amount)))))
+    (is (= #{"picante" "rojo"}
+           (set (map (comp es-lemma second words) (random-combos "es" combos/max-combo-amount))))))
+  (testing "only matching combos in the requested language"
     (dotimes [_ 20]                       ; random, so repeat
-      (is (every? allowed-en (random-combos "en_us" 4)))))
-  (testing "other languages"
-    (is (= ["picante chile"] (random-combos "es" 1)))))
+      (is (every? (allowed "en_us") (random-combos "en_us" 4)))
+      (is (every? (allowed "es") (random-combos "es" 2))))))

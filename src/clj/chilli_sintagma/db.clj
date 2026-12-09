@@ -49,7 +49,7 @@
 
 (defn start! []
   (when-not @datasource
-    (reset! datasource (open-pool (db-config))))
+    (reset! datasource (open-pool (db-config) migrate!)))
   @datasource)
 
 (defn stop! []

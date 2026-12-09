@@ -10,13 +10,14 @@
   (let [scores @(rf/subscribe [::game-subs/scoreboard])
         within-winner-set? (set (map :name @(rf/subscribe [::game-subs/winners])))]
     [:ol.scoreboard
-     (for [{:keys [name score]} scores]
+     (for [{:keys [name score skips]} scores]
        ^{:key name}
        [:li.scoreboard__row
         {:class (when (and mark-winners? (within-winner-set? name))
                   "scoreboard__row--winner")}
-        [:span name]
-        [:span score]])]))
+        [:span.scoreboard__name name]
+        [:span.scoreboard__score score]
+        [:span.scoreboard__skips (format/skips skips)]])]))
 
 (defn- team-info []
   (let [team @(rf/subscribe [::game-subs/current-team])

@@ -225,6 +225,8 @@ h1, h2, h3,
 .scoreboard {
     margin: 0 auto;
     max-width: 280px;
+    grid-template-columns: 1fr auto auto;
+    column-gap: 12px
 }
 
 .entry-list-item,
@@ -268,6 +270,34 @@ h1, h2, h3,
     background: var(--chilli);
     color: var(--surface);
     font-weight: 600;
+}
+
+.scoreboard__row {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+}
+
+.scoreboard__name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.scoreboard__score,
+.scoreboard__skips {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.scoreboard__skips {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: normal;
+}
+
+.scoreboard__row--winner .scoreboard__skips {
+    color: inherit;
 }
 
 /* Game */

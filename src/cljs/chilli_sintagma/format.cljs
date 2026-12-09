@@ -7,3 +7,6 @@
     (str (quot s 60) 
          ":"
          (.padStart (str (mod s 60)) 2 "0"))))
+
+(defn skips [n]
+  (str n (if (= 1 n) " skip" " skips")))

@@ -102,7 +102,7 @@
          [:div.combo-stats__main
           [:span.combo-stats__combo combo]
           [:span.combo-stats__total (format/millis->clock total-millis)]
-          [:span.combo-stats__skips (str skips (if (= 1 skips) " skip" " skips"))]]
+          [:span.combo-stats__skips (format/skips skips)]]
          [:div.combo-stats__rounds
           (for [{:keys [id short-name millis]} rounds]
             ^{:key id}

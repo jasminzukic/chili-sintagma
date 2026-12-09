@@ -10,3 +10,8 @@
     (is (= "0:00" (format/millis->clock 499)))
     (is (= "0:01" (format/millis->clock 500)))
     (is (= "1:00" (format/millis->clock 59600)))))
+
+(deftest skips-test
+  (is (= "0 skips" (format/skips 0)))
+  (is (= "1 skip" (format/skips 1)))
+  (is (= "2 skips" (format/skips 2))))

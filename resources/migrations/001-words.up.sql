@@ -39,3 +39,40 @@ CREATE TABLE adjective_forms (
 );
 --;;
 CREATE INDEX adjective_forms_adjective_id_idx ON adjective_forms (adjective_id);
+--;;
+CREATE FUNCTION check_features() RETURNS trigger AS $$
+DECLARE
+  lang  text;
+  feats jsonb;
+  bad   text;
+BEGIN
+  IF TG_TABLE_NAME = 'nouns' THEN
+    lang  := NEW.language;
+    feats := NEW.features;
+  ELSE
+    SELECT language INTO lang FROM adjectives WHERE id = NEW.adjective_id;
+    feats := NEW.requires;
+  END IF;
+  IF jsonb_typeof(feats) <> 'object' THEN
+    RAISE EXCEPTION 'Features must be a JSON object, got %', feats;
+  END IF;
+  SELECT string_agg(format('%s: %s', f.key, f.value), ', ') INTO bad
+  FROM jsonb_each(feats) AS f
+  WHERE NOT EXISTS (SELECT 1 FROM language_features lf
+                    WHERE lf.language = lang
+                      AND lf.feature  = f.key
+                      AND lf.value    = f.value);
+  IF bad IS NOT NULL THEN
+    RAISE EXCEPTION 'Features not allowed in language %: %', lang, bad;
+  END IF;
+  RETURN NEW;
+END
+$$ LANGUAGE plpgsql;
+--;;
+CREATE TRIGGER nouns_check_features
+  BEFORE INSERT OR UPDATE OF language, features ON nouns
+  FOR EACH ROW EXECUTE FUNCTION check_features();
+--;;
+CREATE TRIGGER adjective_forms_check_features
+  BEFORE INSERT OR UPDATE OF adjective_id, requires ON adjective_forms
+  FOR EACH ROW EXECUTE FUNCTION check_features();

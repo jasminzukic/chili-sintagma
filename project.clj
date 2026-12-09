@@ -10,6 +10,7 @@
                  [org.postgresql/postgresql "42.7.14"]
                  [com.github.seancorfield/next.jdbc "1.4.72"]
                  [com.zaxxer/HikariCP "7.1.0"]
+                 [dev.weavejester/ragtime.next-jdbc "0.12.1"]
                  ;; http server
                  [ring/ring-core "1.15.6"]
                  [ring/ring-jetty-adapter "1.15.6"]

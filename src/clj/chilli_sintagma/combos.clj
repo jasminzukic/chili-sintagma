@@ -1,8 +1,9 @@
 (ns chilli-sintagma.combos
-  (:require [chilli-sintagma.db :as db]))
+  (:require [chilli-sintagma.db :as db]
+            [chilli-sintagma.limits :refer [limits]]))
 
-(def min-api-combo-amount 1)
-(def max-api-combo-amount 50)
+(def min-api-combo-amount 1) ;; can be less than (get-in limits [:combo-amount :min])
+(def max-api-combo-amount (get-in limits [:combo-amount :max]))
 (def languages
   #{"en_us"})
 

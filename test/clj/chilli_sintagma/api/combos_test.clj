@@ -30,9 +30,9 @@
       (is (= 200 (:status response)))
       (is (= {:combos ["en_us combo" "en_us combo"]} (m/decode-response-body response))))
     (testing "the minimum amount is valid"
-      (is (= 200 (:status (get-combos (assoc valid-params :amount combos/min-combo-amount))))))
+      (is (= 200 (:status (get-combos (assoc valid-params :amount combos/min-api-combo-amount))))))
     (testing "the maximum amount is valid"
-      (is (= 200 (:status (get-combos (assoc valid-params :amount combos/max-combo-amount))))))))
+      (is (= 200 (:status (get-combos (assoc valid-params :amount combos/max-api-combo-amount))))))))
 
 (deftest get-combos-bad-request-test
   (with-redefs [combos/random-combos (fn [& _] (throw (ex-info "must not be called" {})))]
@@ -41,8 +41,8 @@
                               (dissoc valid-params :language)
                               (assoc valid-params :language "xx")
                               (assoc valid-params :amount -1)
-                              (assoc valid-params :amount (dec combos/min-combo-amount))
-                              (assoc valid-params :amount (inc combos/max-combo-amount))
+                              (assoc valid-params :amount (dec combos/min-api-combo-amount))
+                              (assoc valid-params :amount (inc combos/max-api-combo-amount))
                               (assoc valid-params :amount "five")
                               (assoc valid-params :amount 2.5)]]
       (let [response (get-combos bad-query-params)]

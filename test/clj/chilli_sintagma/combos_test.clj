@@ -25,9 +25,9 @@
     (is (= 2 (count (random-combos "en_us" 2)))))
   (testing "each adjective is used once, so at most one combo per adjective"
     (is (= #{"red" "hot" "tiny" "many"}
-           (set (map (comp first words) (random-combos "en_us" combos/max-combo-amount)))))
+           (set (map (comp first words) (random-combos "en_us" combos/max-api-combo-amount)))))
     (is (= #{"picante" "rojo"}
-           (set (map (comp es-lemma second words) (random-combos "es" combos/max-combo-amount))))))
+           (set (map (comp es-lemma second words) (random-combos "es" combos/max-api-combo-amount))))))
   (testing "only matching combos in the requested language"
     (dotimes [_ 20]                       ; random, so repeat
       (is (every? (allowed "en_us") (random-combos "en_us" 4)))

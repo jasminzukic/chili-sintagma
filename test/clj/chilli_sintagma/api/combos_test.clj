@@ -1,13 +1,16 @@
 (ns chilli-sintagma.api.combos-test
   (:require [clojure.string :as str]
-            [clojure.test :refer [deftest is testing]]
+            [clojure.test :refer [deftest is testing use-fixtures]]
             [muuntaja.core :as m]
             [chilli-sintagma.combos :as combos]
-            [chilli-sintagma.handler :as handler]))
+            [chilli-sintagma.handler :as handler]
+            [chilli-sintagma.rate-limit :as rate-limit]))
 
 (def ^:private valid-params
   {:language "en_us"
    :amount 2})
+
+(use-fixtures :each (fn [test] (reset! rate-limit/requests {}) (test)))
 
 (defn- params->str [m]
   (->> m

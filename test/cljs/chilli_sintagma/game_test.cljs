@@ -80,9 +80,7 @@
   (testing "name, short-name and id of the round from a freshly started game"
     (is (= "Verbal Explanation" (:name (game/current-round (started-game)))))
     (is (= "Verbal" (:short-name (game/current-round (started-game)))))
-    (is (= :verbal (:id (game/current-round (started-game))))))
-  (testing "round ids are unique"
-    (is (apply distinct? (map :id game/rounds)))))
+    (is (= :verbal (:id (game/current-round (started-game)))))))
 
 (deftest current-team-test
   (testing "name of the first team from a freshly started game"

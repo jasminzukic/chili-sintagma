@@ -17,7 +17,7 @@
                  [metosin/reitit-ring "0.11.0"]
                  [metosin/muuntaja "0.6.12"]]
   :plugins [[lein-environ "1.2.0"]]
-  :source-paths ["src/clj"]
+  :source-paths ["src/clj" "src/cljc"]
   :test-paths ["test/clj"]
   :main chilli-sintagma.core
   :repl-options {:init-ns chilli-sintagma.core}

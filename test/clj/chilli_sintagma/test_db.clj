@@ -66,8 +66,8 @@
 
 (defn- reset-db! [ds]
   (jdbc/with-transaction [tx ds]
-    (jdbc/execute! tx ["TRUNCATE languages, language_features, nouns, adjectives, adjective_forms
-                        RESTART IDENTITY"])
+    (jdbc/execute! tx ["TRUNCATE languages, language_features, nouns, adjectives, adjective_forms,
+                        combo_stats RESTART IDENTITY"])
     (doseq [[table {:keys [cols rows]}] seed]
       (sql/insert-multi! tx table cols rows))))
 

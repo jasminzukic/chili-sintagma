@@ -2,9 +2,11 @@
   (:require [clojure.test :refer [deftest is testing use-fixtures]]
             [next.jdbc :as jdbc]
             [next.jdbc.result-set :as rs]
+            [next.jdbc.sql :as sql]
             [ragtime.next-jdbc :as ragtime-jdbc]
             [chilli-sintagma.db :as db]
-            [chilli-sintagma.test-db :as test-db]))
+            [chilli-sintagma.test-db :as test-db])
+  (:import [org.postgresql.util PSQLException]))
 
 (use-fixtures :once test-db/with-test-db)
 
@@ -27,3 +29,35 @@
       (is (thrown-with-msg? Exception #"Features not allowed in language es: gender: \"fem\""
             (jdbc/execute! tx ["INSERT INTO nouns (language, word, features)
                                 VALUES ('es', 'perro', '{\"gender\": \"fem\"}')"]))))))
+
+(def ^:private stats-row
+  {:language "en_us" :first_word "red" :second_word "dog" :round_type "verbal"
+   :times_played 1 :total_ms 1500 :skips 0})
+
+(defn- insert-error
+  "Inserts rows into combo_stats in a rolled-back transaction.
+  Returns SQLState of the failure, otherwise returns nil"
+  [& rows]
+  (jdbc/with-transaction [tx test-db/*ds* {:rollback-only true}]
+    (try
+      (doseq [row rows]
+        (sql/insert! tx :combo_stats row))
+      nil
+      (catch PSQLException e
+        (.getSQLState e)))))
+
+(deftest combo-stats-table-test
+  (testing "valid row is accepted"
+    (is (nil? (insert-error stats-row))))
+  (testing "unknown language is rejected"
+    ;; 23503 - foreign key violation
+    (is (= "23503" (insert-error (assoc stats-row :language "xx")))))
+  (testing "negative numbers are rejected"
+    (doseq [k [:times_played :total_ms :skips]]
+      ;; 23514 - CHECK violation
+      (is (= "23514" (insert-error (assoc stats-row k -1))) (name k))))
+  (testing "one row per language, words and round type"
+    ;; 23505 - duplicate key
+    (is (= "23505" (insert-error stats-row stats-row))))
+  (testing "the same words in another round type get their own row"
+    (is (nil? (insert-error stats-row (assoc stats-row :round_type "charades"))))))

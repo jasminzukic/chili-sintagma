@@ -3,7 +3,7 @@
             [clojure.string :as str]
             [re-frame.core :as rf]
             [day8.re-frame.http-fx]
-            [chilli-sintagma.db :as db]
+            [chilli-sintagma.limits :refer [limits]]
             [chilli-sintagma.game :as game]))
 
 (defn- remove-at [v i]
@@ -17,13 +17,13 @@
 
 (defn- team-error [team-input teams]
   (cond
-    (<= (get-in db/limits [:team-amount :max]) (count teams))
+    (<= (get-in limits [:team-amount :max]) (count teams))
     :too-many
 
-    (< (count team-input) (get-in db/limits [:team-name-length :min]))
+    (< (count team-input) (get-in limits [:team-name-length :min]))
     :too-short
 
-    (< (get-in db/limits [:team-name-length :max]) (count team-input))
+    (< (get-in limits [:team-name-length :max]) (count team-input))
     :too-long
 
     (not (re-matches #"(?u)\p{L}+( \p{L}+)*" team-input))
@@ -58,7 +58,7 @@
 
 (defn- combo-error [combo-input custom-combos]
   (cond
-    (<= (get-in db/limits [:combo-amount :max]) (count custom-combos))
+    (<= (get-in limits [:combo-amount :max]) (count custom-combos))
     :too-many
 
     (not (re-matches #"(?u)\p{L}+ \p{L}+" combo-input))

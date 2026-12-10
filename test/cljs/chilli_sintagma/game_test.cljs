@@ -1,6 +1,6 @@
 (ns chilli-sintagma.game-test
   (:require [cljs.test :refer [deftest is testing run-tests]]
-            [chilli-sintagma.db :as db]
+            [chilli-sintagma.limits :refer [limits]]
             [chilli-sintagma.game :as game]))
 
 (def combos ["a b" "c d" "e f" "g h" "i j"])
@@ -40,7 +40,7 @@
     (is (false? (game/enough-teams? ["A"])))
     (is (true? (game/enough-teams? ["A" "B"]))))
   (testing "team amount less than or equal to upper limit"
-    (let [max-teams (get-in db/limits [:team-amount :max])]
+    (let [max-teams (get-in limits [:team-amount :max])]
       (is (true? (game/enough-teams? (map str (range max-teams)))))
       (is (false? (game/enough-teams? (map str (range (inc max-teams)))))))))
 
@@ -287,7 +287,7 @@
   (testing "15 seconds leftover"
     (is (false? (game/can-pass? (round-ended-at 45000)))))
   (testing "full turn is always longer than max-pass-seconds"
-    (is (< game/max-pass-seconds (get-in db/limits [:turn-duration :min])))))
+    (is (< game/max-pass-seconds (get-in limits [:turn-duration :min])))))
 
 (deftest pass-test
   (let [game (round-ended-at 50000)]

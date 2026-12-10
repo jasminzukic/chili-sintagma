@@ -1,12 +1,11 @@
 (ns chilli-sintagma.views.room
   (:require [clojure.string :as str]
             [re-frame.core :as rf]
-            [chilli-sintagma.db :as db]
+            [chilli-sintagma.limits :refer [limits]]
             [chilli-sintagma.events.core :as events]
             [chilli-sintagma.events.room :as room-events]
             [chilli-sintagma.subs.room :as room-subs]
             [chilli-sintagma.views.components :as components]))
-
 ;; ==== COMMON LIST FIELD FNs ====
 (defn- list-field-input [{:keys [id placeholder input-sub on-add on-change]}]
   (let [value @(rf/subscribe input-sub)]
@@ -50,19 +49,19 @@
 
 ;; ==== TEAMS ====
 (def ^:private team-error->message
-  {:too-many (str "Up to " (get-in db/limits [:team-amount :max]) " teams")
+  {:too-many (str "Up to " (get-in limits [:team-amount :max]) " teams")
    :too-short (str "Team name too short. At least "
-                   (get-in db/limits [:team-name-length :min])
+                   (get-in limits [:team-name-length :min])
                    " characters")
    :too-long (str "Team name too long. Only up to "
-                  (get-in db/limits [:team-name-length :max])
+                  (get-in limits [:team-name-length :max])
                   " characters")
    :invalid "Only letters and spaces allowed"
    :duplicate "This team name already exists"})
 
 (defn- team-name-field []
-  (let [min-team-amount (get-in db/limits [:team-amount :min])
-        max-team-amount (get-in db/limits [:team-amount :max])]
+  (let [min-team-amount (get-in limits [:team-amount :min])
+        max-team-amount (get-in limits [:team-amount :max])]
     [list-field
      {:id             "teams"
       :label          (str "Add teams (min " min-team-amount ", max " max-team-amount ")")
@@ -77,7 +76,7 @@
 
 ;; ==== COMBOS ====
 (def ^:private combo-input-error->message
-  {:too-many (str "Up to " (get-in db/limits [:combo-amount :max]) " syntagmas")
+  {:too-many (str "Up to " (get-in limits [:combo-amount :max]) " syntagmas")
    :invalid "Two words separated by space"
    :duplicate "This syntagma already exists"})
 

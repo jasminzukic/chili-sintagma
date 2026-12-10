@@ -7,7 +7,8 @@
             [chilli-sintagma.events.core :as events]
             [chilli-sintagma.events.new-game :as new-game-events]
             [chilli-sintagma.events.room :as room-events]
-            [chilli-sintagma.events.game :as game-events]))
+            [chilli-sintagma.events.game :as game-events]
+            [chilli-sintagma.limits :refer [limits]]))
 
 ;; in browser console, re-frame warns on every subscribe outside of a component
 ;; turn it off during tests
@@ -100,8 +101,8 @@
   (testing "accept all kinds of letters"
     (is (= ["Čili Paprike"] (get-in (add-team [] "Čili Paprike") [:room :teams]))))
   (testing "errors"
-    (let [max-teams (get-in db/limits [:team-amount :max])
-          max-length (get-in db/limits [:team-name-length :max])
+    (let [max-teams (get-in limits [:team-amount :max])
+          max-length (get-in limits [:team-name-length :max])
           full-teams (mapv #(str "Team " %) (range max-teams))]
       (doseq [[error teams input] [[:too-short [] "A"]
                                    [:too-long [] (apply str (repeat (inc max-length) "a"))]
@@ -137,7 +138,7 @@
   (testing "syntagma is cleaned up"
     (is (= ["red chilli"] (get-in (add-combo [] "  Red   CHILLI ") [:room :custom-combos]))))
   (testing "errors"
-    (let [max-combos (get-in db/limits [:combo-amount :max])
+    (let [max-combos (get-in limits [:combo-amount :max])
           full-custom-combos (mapv #(str "combo " %) (range max-combos))]
       (doseq [[error custom-combos input] [[:invalid [] "chilli"]
                                            [:invalid [] "very red chilli"]

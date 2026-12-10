@@ -1,11 +1,11 @@
 (ns chilli-sintagma.game
-  (:require [chilli-sintagma.db :as db]
+  (:require [chilli-sintagma.limits :as limits]
             [chilli-sintagma.rounds :refer [rounds]]))
 
 (def scoreboard-size 5)
 
 (defn enough-teams? [teams]
-  (db/within-limits? :team-amount (count teams)))
+  (limits/within-limits? :team-amount (count teams)))
 
 (defn missing-combos
   "How many syntagmas the api has to add to custom-combos"

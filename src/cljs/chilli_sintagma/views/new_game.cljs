@@ -1,6 +1,6 @@
 (ns chilli-sintagma.views.new-game
   (:require [re-frame.core :as rf]
-            [chilli-sintagma.db :as db]
+            [chilli-sintagma.limits :refer [limits]]
             [chilli-sintagma.events.core :as events]
             [chilli-sintagma.events.new-game :as new-game-events]
             [chilli-sintagma.events.room :as room-events]
@@ -9,8 +9,8 @@
 
 (defn- combo-amount-field []
   (let [combo-amount @(rf/subscribe [::new-game-subs/combo-amount])
-        min-combo-amount (get-in db/limits [:combo-amount :min])
-        max-combo-amount (get-in db/limits [:combo-amount :max])]
+        min-combo-amount (get-in limits [:combo-amount :min])
+        max-combo-amount (get-in limits [:combo-amount :max])]
     [:div.form-group
      [:label {:for "combo-count"}
       (str "Total number of syntagmas (min " min-combo-amount ", max " max-combo-amount ")")]
@@ -24,8 +24,8 @@
 
 (defn- turn-duration-field []
   (let [turn-duration @(rf/subscribe [::new-game-subs/turn-duration])
-        min-turn-duration (get-in db/limits [:turn-duration :min])
-        max-turn-duration (get-in db/limits [:turn-duration :max])]
+        min-turn-duration (get-in limits [:turn-duration :min])
+        max-turn-duration (get-in limits [:turn-duration :max])]
     [:div.form-group
      [:label {:for "turn-duration"}
       (str "Time per turn (min " min-turn-duration "s, max " max-turn-duration "s)")]

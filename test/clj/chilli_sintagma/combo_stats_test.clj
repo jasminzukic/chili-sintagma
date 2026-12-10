@@ -4,6 +4,7 @@
             [next.jdbc.result-set :as rs]
             [next.jdbc.transaction :as tx]
             [chilli-sintagma.combo-stats :as combo-stats]
+            [chilli-sintagma.limits :refer [limits]]
             [chilli-sintagma.test-db :as test-db]))
 
 (use-fixtures :once test-db/with-test-db)
@@ -46,3 +47,69 @@
                                    {:first-word "blue" :second-word "cat" :round-type :charades
                                     :ms -1 :skips 0}])))
     (is (empty? (stats test-db/*ds*)))))
+
+(def ^:private valid-body
+  {:language "en_us"
+   :stats [{:combo "red dog" :round "verbal" :ms 1500 :skips 1}
+           {:combo "red dog" :round "charades" :ms 4000 :skips 0}
+           {:combo "hot chilli" :round "verbal" :ms 900 :skips 0}
+           {:combo "hot chilli" :round "charades" :ms 2000 :skips 2}]})
+
+(defn- body-with-combos
+  "A valid body with n distinct combos, one round each."
+  [n]
+  {:language "en_us"
+   :stats (vec (for [i (range n)]
+                 {:combo (str "red " (apply str (repeat (inc i) "o")))
+                  :round "verbal" :ms 1000 :skips 0}))})
+
+(defn- with-combo [body combo]
+  (-> body
+      (assoc-in [:stats 0 :combo] combo)
+      (assoc-in [:stats 1 :combo] combo)))
+
+(deftest check-request-test
+  (testing "valid body gives the language and add-stats! rows"
+    (let [{:keys [language rows]} (combo-stats/check-request valid-body)]
+      (is (= "en_us" language))
+      (is (= 4 (count rows)))
+      (is (= {:first-word "red" :second-word "dog" :round-type "verbal" :ms 1500 :skips 1}
+             (first rows)))))
+  (testing "custom syntagma words that aren't in the database are ok"
+    (is (:rows (combo-stats/check-request
+                (-> valid-body
+                    (assoc-in [:stats 0 :combo] "asdf qwer")
+                    (assoc-in [:stats 1 :combo] "asdf qwer"))))))
+  (testing "maximum number of combos is valid"
+    (is (:rows (combo-stats/check-request
+                (body-with-combos (get-in limits [:combo-amount :max]))))))
+  (testing "exact-check failures are :invalid"
+    (doseq [[desc body] {"body not a map"        [1 2]
+                         "unknown language"      (assoc valid-body :language "xx")
+                         "no stats"              (assoc valid-body :stats [])
+                         "stats is not vector"   (assoc valid-body :stats "red dog")
+                         "row is not a map"      (assoc-in valid-body [:stats 0] "red dog")
+                         "unknown round"         (assoc-in valid-body [:stats 0 :round] "dancing")
+                         "three words"           (with-combo valid-body "red hot dog")
+                         "upper case"            (with-combo valid-body "Red dog")
+                         "digits"                (with-combo valid-body "red d0g")
+                         "negative ms"           (assoc-in valid-body [:stats 0 :ms] -1)
+                         "fractional ms"         (assoc-in valid-body [:stats 0 :ms] 1.5)
+                         "skips as a string"     (assoc-in valid-body [:stats 0 :skips] "1")
+                         "duplicate combo/round" (update valid-body :stats conj (first (:stats valid-body)))
+                         "combos with different rounds" (update valid-body :stats pop)
+                         "too many combos" (body-with-combos
+                                            (inc (get-in limits [:combo-amount :max])))}]
+      (is (= {:error :invalid} (combo-stats/check-request body)) desc)))
+  (testing "caps are inclusive"
+    (is (:rows (combo-stats/check-request
+                (update-in valid-body [:stats 0] assoc
+                           :ms combo-stats/max-ms-per-round
+                           :skips combo-stats/max-skips-per-round)))))
+  (testing "exceeding a cap is :implausible"
+    (is (= {:error :implausible}
+           (combo-stats/check-request
+            (assoc-in valid-body [:stats 0 :ms] (inc combo-stats/max-ms-per-round)))))
+    (is (= {:error :implausible}
+           (combo-stats/check-request
+            (assoc-in valid-body [:stats 0 :skips] (inc combo-stats/max-skips-per-round)))))))

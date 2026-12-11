@@ -384,14 +384,14 @@
 
 (def ^:private no-stats {:verbal 0 :charades 0 :one-word 0})
 
-(defn- round-millis
+(defn- round-ms
   "Time of all syntagmas added up per round"
   [game]
-  (apply merge-with + (map :millis (vals (:combo-stats game)))))
+  (apply merge-with + (map :ms (vals (:combo-stats game)))))
 
 (deftest combo-stats-test
   (testing "no times and no skips in the beginning"
-    (is (= (zipmap combos (repeat {:millis no-stats :skips no-stats}))
+    (is (= (zipmap combos (repeat {:ms no-stats :skips no-stats}))
            (:combo-stats (new-game)))))
   (testing "skip is counted only for the skipped syntagma from the current round"
     (let [game (game/act (started-game) {:type :skip :now 4000})]
@@ -409,31 +409,31 @@
     (let [game (-> (started-game)
                    (game/act {:type :correct :now 3000})
                    (game/act {:type :correct :now 5000}))]
-      (is (= (assoc no-stats :verbal 3000) (:millis (stats game "a b"))))
-      (is (= (assoc no-stats :verbal 2000) (:millis (stats game "c d"))))
-      (is (= no-stats (:millis (stats game "e f"))))))
+      (is (= (assoc no-stats :verbal 3000) (:ms (stats game "a b"))))
+      (is (= (assoc no-stats :verbal 2000) (:ms (stats game "c d"))))
+      (is (= no-stats (:ms (stats game "e f"))))))
   (testing "time before a skip stays with the skipped syntagma"
     (let [game (-> (started-game)
                    (game/act {:type :skip :now 4000})
                    (game/act {:type :correct :now 5000}))]
-      (is (= (assoc no-stats :verbal 4000) (:millis (stats game "a b"))))
-      (is (= (assoc no-stats :verbal 1000) (:millis (stats game "c d"))))))
+      (is (= (assoc no-stats :verbal 4000) (:ms (stats game "a b"))))
+      (is (= (assoc no-stats :verbal 1000) (:ms (stats game "c d"))))))
   (testing "time-up counts until the deadline, even on a late tick"
     (let [game (-> (started-game)
                    (game/act {:type :correct :now 10000})
                    (game/act {:type :tick :now 300000}))]
-      (is (= (assoc no-stats :verbal 50000) (:millis (stats game "c d"))))))
+      (is (= (assoc no-stats :verbal 50000) (:ms (stats game "c d"))))))
   (testing "time adds up over turns, separately per round"
     (is (= (assoc no-stats :verbal 62000)
-           (round-millis (-> (started-game)
-                             time-is-up
-                             (game/act {:type :ready :now 70000})
-                             (game/act {:type :correct :now 72000})))))
+           (round-ms (-> (started-game)
+                         time-is-up
+                         (game/act {:type :ready :now 70000})
+                         (game/act {:type :correct :now 72000})))))
     (is (= {:verbal 50000 :charades 5000 :one-word 1000}
-           (round-millis (finished-game))))))
+           (round-ms (finished-game))))))
 
-(defn- combo-stat [millis skips]
-  {:millis (merge no-stats millis)
+(defn- combo-stat [ms skips]
+  {:ms (merge no-stats ms)
    :skips (merge no-stats skips)})
 
 (deftest combo-stats-rows-test
@@ -445,14 +445,14 @@
     (testing "longest total time first, then more skips, then alphabetical"
       (is (= ["c d" "a b" "e f" "g h"] (map :combo rows))))
     (testing "totals over all rounds"
-      (is (= {:combo "a b" :total-millis 3000 :skips 2}
-             (select-keys (second rows) [:combo :total-millis :skips]))))
+      (is (= {:combo "a b" :total-ms 3000 :skips 2}
+             (select-keys (second rows) [:combo :total-ms :skips]))))
     (testing "rounds in round order, with names"
       (is (= [["Verbal" 1000] ["Charades" 2000] ["One word" 0]]
-             (map (juxt :short-name :millis) (:rounds (second rows)))))))
+             (map (juxt :short-name :ms) (:rounds (second rows)))))))
   (testing "only rounds that are in the stats"
     (is (= [:verbal :one-word]
-           (->> {:combo-stats {"a b" {:millis {:verbal 1 :one-word 2}
+           (->> {:combo-stats {"a b" {:ms {:verbal 1 :one-word 2}
                                       :skips  {:verbal 0 :one-word 0}}}}
                 game/combo-stats-rows
                 first
@@ -461,7 +461,7 @@
   (testing "a finished game has a row per syntagma"
     (let [rows (game/combo-stats-rows (finished-game))]
       (is (= (set combos) (set (map :combo rows))))
-      (is (= 56000 (reduce + (map :total-millis rows)))))))
+      (is (= 56000 (reduce + (map :total-ms rows)))))))
 
 (deftest stats-request-test
   (testing "one row per syntagma and round, round ids as strings"
@@ -469,7 +469,7 @@
             :stats #{{:combo "a b" :round "verbal" :ms 1000 :skips 1}
                      {:combo "a b" :round "charades" :ms 2000 :skips 0}}}
            (update (game/stats-request
-                    {:combo-stats {"a b" {:millis {:verbal 1000 :charades 2000}
+                    {:combo-stats {"a b" {:ms {:verbal 1000 :charades 2000}
                                           :skips  {:verbal 1 :charades 0}}}}
                     "en_us")
                    :stats set))))

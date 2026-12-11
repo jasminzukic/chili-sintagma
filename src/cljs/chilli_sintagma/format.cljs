@@ -1,6 +1,6 @@
 (ns chilli-sintagma.format)
 
-(defn millis->clock
+(defn ms->clock
   "Formats milliseconds as m:ss, rounded to whole seconds."
   [ms]
   (let [s (Math/round (/ ms 1000))]

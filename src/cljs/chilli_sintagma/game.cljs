@@ -25,7 +25,7 @@
   (zipmap (map :id rounds) (repeat n)))
 
 (defn- new-combo-stats [combos]
-  (zipmap combos (repeat {:millis (per-round 0) :skips (per-round 0)})))
+  (zipmap combos (repeat {:ms (per-round 0) :skips (per-round 0)})))
 
 (defn new-game [{:keys [turn-duration]} team-names combos]
   {:phase         :round-intro
@@ -137,7 +137,7 @@
   [game now]
   (let [until (min now (:turn-ends-at game))]
     (-> game
-        (update-in [:combo-stats (current-combo game) :millis (round-id game)]
+        (update-in [:combo-stats (current-combo game) :ms (round-id game)]
                    + (- until (:shown-at game)))
         (assoc :shown-at now))))
 
@@ -146,24 +146,24 @@
   Sorted by time then, if ties, skips, then alphabetically"
   [game]
   (->> (:combo-stats game)
-       (map (fn [[combo {:keys [millis skips]}]]
+       (map (fn [[combo {:keys [ms skips]}]]
               {:combo combo
-               :total-millis (reduce + (vals millis))
-               :skips        (reduce + (vals skips))
-               :rounds       (vec (for [{:keys [id short-name]} rounds
-                                        :when (contains? millis id)]
-                                    {:id id :short-name short-name :millis (get millis id)}))}))
-       (sort-by (juxt (comp - :total-millis) (comp - :skips) :combo))))
+               :total-ms (reduce + (vals ms))
+               :skips    (reduce + (vals skips))
+               :rounds   (vec (for [{:keys [id short-name]} rounds
+                                    :when (contains? ms id)]
+                                {:id id :short-name short-name :ms (get ms id)}))}))
+       (sort-by (juxt (comp - :total-ms) (comp - :skips) :combo))))
 
 (defn stats-request
   "Body for /api/combo-stats POST request"
   [game language]
   {:language language
-   :stats    (vec (for [[combo {:keys [millis skips]}] (:combo-stats game)
-                        [round-id ms] millis]
+   :stats    (vec (for [[combo {:keys [ms skips]}] (:combo-stats game)
+                        [round-id round-ms] ms]
                     {:combo combo
                      :round (name round-id)
-                     :ms    ms
+                     :ms    round-ms
                      :skips (get skips round-id 0)}))})
 
 ;; ==== MULTIMETHODS ====

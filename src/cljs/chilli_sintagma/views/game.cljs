@@ -97,17 +97,17 @@
      [:summary
       [:h3.panel-label "Game statistics"]]
      [:ol.combo-stats
-      (for [{:keys [combo total-millis skips rounds]} rows]
+      (for [{:keys [combo total-ms skips rounds]} rows]
         ^{:key combo}
         [:li.combo-stats__row
          [:div.combo-stats__main
           [:span.combo-stats__combo combo]
-          [:span.combo-stats__total (format/millis->clock total-millis)]
+          [:span.combo-stats__total (format/ms->clock total-ms)]
           [:span.combo-stats__skips (format/skips skips)]]
          [:div.combo-stats__rounds
-          (for [{:keys [id short-name millis]} rounds]
+          (for [{:keys [id short-name ms]} rounds]
             ^{:key id}
-            [:span (str short-name " " (format/millis->clock millis))])]])]]))
+            [:span (str short-name " " (format/ms->clock ms))])]])]]))
 
 (defn- game-over []
   (let [winners @(rf/subscribe [::game-subs/winners])]

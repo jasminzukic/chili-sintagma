@@ -155,6 +155,17 @@
                                     {:id id :short-name short-name :millis (get millis id)}))}))
        (sort-by (juxt (comp - :total-millis) (comp - :skips) :combo))))
 
+(defn stats-request
+  "Body for /api/combo-stats POST request"
+  [game language]
+  {:language language
+   :stats    (vec (for [[combo {:keys [millis skips]}] (:combo-stats game)
+                        [round-id ms] millis]
+                    {:combo combo
+                     :round (name round-id)
+                     :ms    ms
+                     :skips (get skips round-id 0)}))})
+
 ;; ==== MULTIMETHODS ====
 (defmulti apply-action
   (fn [game action] [(:phase game) (:type action)]))

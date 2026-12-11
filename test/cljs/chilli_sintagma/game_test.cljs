@@ -463,6 +463,21 @@
       (is (= (set combos) (set (map :combo rows))))
       (is (= 56000 (reduce + (map :total-millis rows)))))))
 
+(deftest stats-request-test
+  (testing "one row per syntagma and round, round ids as strings"
+    (is (= {:language "en_us"
+            :stats #{{:combo "a b" :round "verbal" :ms 1000 :skips 1}
+                     {:combo "a b" :round "charades" :ms 2000 :skips 0}}}
+           (update (game/stats-request
+                    {:combo-stats {"a b" {:millis {:verbal 1000 :charades 2000}
+                                          :skips  {:verbal 1 :charades 0}}}}
+                    "en_us")
+                   :stats set))))
+  (testing "finished game sends every syntagma in every round"
+    (let [{:keys [stats]} (game/stats-request (finished-game) "en_us")]
+      (is (= (* (count combos) 3) (count stats)))
+      (is (every? #(int? (:ms %)) stats)))))
+
 (comment
   (run-tests)
   )

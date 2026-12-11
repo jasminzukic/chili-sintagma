@@ -1,0 +1,49 @@
+(ns chilli-sintagma.api.combo-stats-test
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
+            [muuntaja.core :as m]
+            [chilli-sintagma.bans :as bans]
+            [chilli-sintagma.combo-stats :as combo-stats]
+            [chilli-sintagma.handler :as handler]
+            [chilli-sintagma.rate-limit :as rate-limit])
+  (:import [java.io ByteArrayInputStream]))
+
+(use-fixtures :each (fn [test]
+                      (reset! rate-limit/requests {})
+                      (reset! bans/bans {})
+                      (test)))
+
+(def ^:private valid-body
+  {:language "en_us"
+   :stats [{:combo "red dog" :round "verbal" :ms 1500 :skips 1}]})
+
+(defn- post
+  ([ip body] (post ip body (m/encode "application/json" body)))
+  ([ip _ json-stream]
+   (handler/app {:request-method :post
+                 :uri            "/api/combo-stats"
+                 :remote-addr    ip
+                 :headers        {"content-type" "application/json"}
+                 :body           json-stream})))
+
+(defn- post-raw [ip ^String s]
+  (post ip nil (ByteArrayInputStream. (.getBytes s "UTF-8"))))
+
+(deftest post-combo-stats-test
+  (testing "valid stats are saved and answered with 204"
+    (let [saved (atom nil)]
+      (with-redefs [combo-stats/add-stats! (fn [_ language rows] (reset! saved [language rows]))]
+        (is (= 204 (:status (post "1.1.1.1" valid-body))))
+        (is (= ["en_us" [{:first-word "red" :second-word "dog" :round-type "verbal"
+                          :ms 1500 :skips 1}]]
+               @saved)))))
+  (with-redefs [combo-stats/add-stats! (fn [& _])]
+    (testing "invalid stats get 400 and ban the IP"
+      (is (= 400 (:status (post "2.2.2.2" (assoc valid-body :language "xx")))))
+      (is (= 403 (:status (post "2.2.2.2" valid-body))))
+      (is (= 204 (:status (post "3.3.3.3" valid-body))) "other IPs are not banned"))
+    (testing "implausible stats get 400 without a ban"
+      (is (= 400 (:status (post "4.4.4.4" (assoc-in valid-body [:stats 0 :skips] 11)))))
+      (is (= 204 (:status (post "4.4.4.4" valid-body)))))
+    (testing "malformed JSON gets 400 without a ban"
+      (is (= 400 (:status (post-raw "5.5.5.5" "{not json"))))
+      (is (= 204 (:status (post "5.5.5.5" valid-body)))))))

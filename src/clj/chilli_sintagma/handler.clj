@@ -3,11 +3,16 @@
             [reitit.ring :as ring]
             [ring.middleware.params :as params]
             [chilli-sintagma.api.combos :as combos-api]
+            [chilli-sintagma.api.combo-stats :as combo-stats-api]
             [chilli-sintagma.rate-limit :as rate-limit]))
 
 (def api-routes
-  ["/api" {:middleware [rate-limit/wrap-rate-limit params/wrap-params muuntaja/wrap-format]}
-   ["/combos" {:get #'combos-api/get-combos}]])
+  ["/api" {:middleware [rate-limit/wrap-rate-limit
+                        params/wrap-params
+                        muuntaja/wrap-exception
+                        muuntaja/wrap-format]}
+   ["/combos" {:get #'combos-api/get-combos}]
+   ["/combo-stats" {:post #'combo-stats-api/post-combo-stats}]])
 
 (def app
   (ring/ring-handler

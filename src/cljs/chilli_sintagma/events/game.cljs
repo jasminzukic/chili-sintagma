@@ -1,5 +1,7 @@
 (ns chilli-sintagma.events.game
-  (:require [re-frame.core :as rf]
+  (:require [ajax.core :as ajax]
+            [re-frame.core :as rf]
+            [day8.re-frame.http-fx]
             [chilli-sintagma.game :as game]))
 
 (rf/reg-cofx
@@ -29,6 +31,22 @@
       (and is-turn? (not was-turn?)) ::start-timer
       (and was-turn? (not is-turn?)) ::stop-timer)))
 
+(defn- stats-effect [old-game new-game language]
+  (when (and (= :game-over (:phase new-game))
+             (not= :game-over (:phase old-game)))
+    [:http-xhrio {:method          :post
+                  :uri             "/api/combo-stats"
+                  :params          (game/stats-request new-game language)
+                  :format          (ajax/json-request-format)
+                  :response-format (ajax/text-response-format) ;; 204 with and empty body
+                  :timeout         10000
+                  :on-success      [::stats-sent]
+                  :on-failure      [::stats-failed]}]))
+
+;; mandatory handlers. Needed only for http-fx to not complain
+(rf/reg-event-fx ::stats-sent (fn [_ _] {}))
+(rf/reg-event-fx ::stats-failed (fn [_ _] {}))
+
 (rf/reg-event-fx
  ::action
  [(rf/inject-cofx ::now)]
@@ -37,7 +55,8 @@
          new-game (game/act game (assoc action :now now))]
      {:db (assoc db :game new-game)
       :fx [(when-let [effect (timer-effect game new-game)]
-             [effect])]})))
+             [effect])
+           (stats-effect game new-game (get-in db [:settings :language]))]})))
 
 (rf/reg-event-fx
  ::leave-game

@@ -8,7 +8,8 @@
             [chilli-sintagma.events.new-game :as new-game-events]
             [chilli-sintagma.events.room :as room-events]
             [chilli-sintagma.events.game :as game-events]
-            [chilli-sintagma.limits :refer [limits]]))
+            [chilli-sintagma.limits :refer [limits]]
+            [chilli-sintagma.rounds :refer [rounds]]))
 
 ;; in browser console, re-frame warns on every subscribe outside of a component
 ;; turn it off during tests
@@ -258,3 +259,27 @@
       (is (nil? (get-in db [:room :combo-status]))))
     (testing "teams are kept"
       (is (= ["A" "B"] (get-in db [:room :teams]))))))
+
+(defn- last-guess-db
+  "app-db has one syntagma left in last round's turn."
+  []
+  (update (game-db) :game assoc
+          :phase :turn
+          :round (dec (count rounds))
+          :remaining ["a b"]
+          :turn-ends-at (+ now 60000)
+          :shown-at now))
+
+(deftest action-sends-stats-test
+  (testing "last correct guess ends the game and posts the stats"
+    (let [db (dispatched (last-guess-db) [::game-events/action {:type :correct}])
+          [_ request] (some #(when (= :http-xhrio (first %)) %) @effects)]
+      (is (= :game-over (get-in db [:game :phase])))
+      (is (= :post (:method request)))
+      (is (= "/api/combo-stats" (:uri request)))
+      (is (= (game/stats-request (:game db) "en_us") (:params request))))))
+
+(deftest action-no-stats-test
+  (testing "actions that don't end the game send nothing"
+    (dispatched (game-db) [::game-events/action {:type :ready}])
+    (is (not-any? #(= :http-xhrio (first %)) @effects))))

@@ -138,12 +138,18 @@
       (is (= "" (get-in db [:ui :combo-input])))))
   (testing "syntagma is cleaned up"
     (is (= ["red chilli"] (get-in (add-combo [] "  Red   CHILLI ") [:room :custom-combos]))))
+  (testing "hyphen and apostrophe are allowed, ’ becomes '"
+    (is (= ["well-known chilli"]
+           (get-in (add-combo [] "Well-known chilli") [:room :custom-combos])))
+    (is (= ["l'eau froide"]
+           (get-in (add-combo [] "L’eau Froide") [:room :custom-combos]))))
   (testing "errors"
     (let [max-combos (get-in limits [:combo-amount :max])
           full-custom-combos (mapv #(str "combo " %) (range max-combos))]
       (doseq [[error custom-combos input] [[:invalid [] "chilli"]
                                            [:invalid [] "very red chilli"]
                                            [:invalid [] "red chilli2"]
+                                           [:invalid [] "red -chilli"]
                                            [:duplicate ["red chilli"] "Red Chilli"]
                                            [:too-many full-custom-combos "new combo"]]]
         (let [db (add-combo custom-combos input)]

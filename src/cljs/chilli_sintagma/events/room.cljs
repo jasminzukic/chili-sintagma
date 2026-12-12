@@ -3,6 +3,7 @@
             [clojure.string :as str]
             [re-frame.core :as rf]
             [day8.re-frame.http-fx]
+            [chilli-sintagma.combo-format :as combo-format]
             [chilli-sintagma.limits :refer [limits]]
             [chilli-sintagma.game :as game]))
 
@@ -61,7 +62,7 @@
     (<= (get-in limits [:combo-amount :max]) (count custom-combos))
     :too-many
 
-    (not (re-matches #"(?u)\p{L}+ \p{L}+" combo-input))
+    (not (combo-format/valid? combo-input))
     :invalid
 
     (some #{combo-input} custom-combos)
@@ -70,10 +71,7 @@
 (rf/reg-event-db
  ::add-custom-combo
  (fn [db _]
-   (let [input (-> (get-in db [:ui :combo-input])
-                   str/trim
-                   (str/replace #"\s+" " ")
-                   str/lower-case)
+   (let [input (combo-format/normalize (get-in db [:ui :combo-input]))
          custom-combos (get-in db [:room :custom-combos])]
      (if-let [error (combo-error input custom-combos)]
        (assoc-in db [:ui :combo-error] error)

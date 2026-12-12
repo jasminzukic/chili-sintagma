@@ -83,6 +83,9 @@
   (testing "maximum number of combos is valid"
     (is (:rows (combo-stats/check-request
                 (body-with-combos (get-in limits [:combo-amount :max]))))))
+  (testing "hyphens and apostrophes inside words are valid"
+    (doseq [combo ["well-known dog" "l'eau froide"]]
+      (is (:rows (combo-stats/check-request (with-combo valid-body combo))) combo)))
   (testing "exact-check failures are :invalid"
     (doseq [[desc body] {"body not a map"        [1 2]
                          "unknown language"      (assoc valid-body :language "xx")

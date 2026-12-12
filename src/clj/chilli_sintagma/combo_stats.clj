@@ -2,9 +2,9 @@
   (:require [clojure.string :as str]
             [next.jdbc :as jdbc]
             [chilli-sintagma.combos :as combos]
+            [chilli-sintagma.combo-format :as combo-format]
             [chilli-sintagma.limits :refer [limits]]
-            [chilli-sintagma.rounds :refer [rounds]])
-  (:import [java.util Locale]))
+            [chilli-sintagma.rounds :refer [rounds]]))
 
 (def max-ms-per-round (* 10 60 1000))
 (def max-skips-per-round 10)
@@ -12,18 +12,13 @@
 (def ^:private round-types (set (map (comp name :id) rounds)))
 (def ^:private max-combos (get-in limits [:combo-amount :max]))
 
-(defn- combo? [s]
-  (and (string? s)
-       (re-matches #"\p{L}+ \p{L}+" s)
-       (= s (.toLowerCase ^String s Locale/ROOT)))) ;; Locale/ROOT takes care of e.g. Turkish "I"
-
 (defn- count? [n]
   (and (int? n) (<= 0 n)))
 
 (defn- valid-row? [row]
   (and (map? row)
        (let [{:keys [combo round ms skips]} row]
-         (and (combo? combo)
+         (and (combo-format/valid? combo)
               (contains? round-types round)
               (count? ms)
               (count? skips)))))

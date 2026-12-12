@@ -15,25 +15,37 @@
 (defn- count? [n]
   (and (int? n) (<= 0 n)))
 
-(defn- valid-row? [row]
+(defn- valid-row?
+  "Shape only - any build of the frontend sends rows like this."
+  [row]
   (and (map? row)
        (let [{:keys [combo round ms skips]} row]
-         (and (combo-format/valid? combo)
-              (contains? round-types round)
+         (and (string? combo)
+              (string? round)
               (count? ms)
               (count? skips)))))
 
-(defn- valid-request? [{:keys [language stats]}]
-  (and (contains? combos/languages language)
+(defn- valid-request?
+  "Checks that no build of the frontend can fail."
+  [{:keys [language stats]}]
+  (and (string? language)
        (vector? stats)
-       (<= 1 (count stats) (* max-combos (count round-types)))
+       (seq stats) ;; not empty
        (every? valid-row? stats)
        (apply distinct? (map (juxt :combo :round) stats))
-       (let [round-sets (->> (group-by :combo stats)
-                             vals
-                             (map #(set (map :round %))))]
-         (and (<= (count round-sets) max-combos)
-              (apply = round-sets)))))
+       (->> (group-by :combo stats)
+            vals
+            (map #(set (map :round %)))
+            (apply =))))
+
+(defn- known-to-this-build?
+  "These are checks whose answer can change between deploys: an older or newer
+  frontend may know other languages, rounds, word rules or limits."
+  [{:keys [language stats]}]
+  (and (contains? combos/languages language)
+       (every? #(contains? round-types (:round %)) stats)
+       (every? #(combo-format/valid? (:combo %)) stats)
+       (<= (count (distinct (map :combo stats))) max-combos)))
 
 (defn- plausible? [stats]
   (every? (fn [{:keys [ms skips]}]
@@ -55,12 +67,14 @@
   One error (`:invalid`) means someone is trying to tamper with the backend
   Other error (`:implausible`) also probably means someone is trying to
   give a fake request but this time the game state is possible to achieve
-  through normal playing (but highly unlikely).
+  through normal playing (but highly unlikely) or maybe it uses an old/new
+  frontend version which has different limits and rules.
   `:invalid` should be handled more harshly than `:implausible`. (banning vs dropping package)"
   [body]
   (cond
-    (not (valid-request? body))      {:error :invalid}
-    (not (plausible? (:stats body))) {:error :implausible}
+    (not (valid-request? body))       {:error :invalid}
+    (not (known-to-this-build? body)) {:error :implausible}
+    (not (plausible? (:stats body)))  {:error :implausible}
     :else {:language (:language body)
            :rows (mapv ->row (:stats body))}))
 

@@ -38,12 +38,15 @@
                @saved)))))
   (with-redefs [combo-stats/add-stats! (fn [& _])]
     (testing "invalid stats get 400 and ban the IP"
-      (is (= 400 (:status (post "2.2.2.2" (assoc valid-body :language "xx")))))
+      (is (= 400 (:status (post "2.2.2.2" (assoc-in valid-body [:stats 0 :ms] -1)))))
       (is (= 403 (:status (post "2.2.2.2" valid-body))))
       (is (= 204 (:status (post "3.3.3.3" valid-body))) "other IPs are not banned"))
     (testing "implausible stats get 400 without a ban"
       (is (= 400 (:status (post "4.4.4.4" (assoc-in valid-body [:stats 0 :skips] 11)))))
-      (is (= 204 (:status (post "4.4.4.4" valid-body)))))
+      (is (= 204 (:status (post "4.4.4.4" valid-body))))
+      (is (= 400 (:status (post "6.6.6.6" (assoc valid-body :language "xx"))))
+          "unknown language, e.g. from another frontend version")
+      (is (= 204 (:status (post "6.6.6.6" valid-body)))))
     (testing "malformed JSON gets 400 without a ban"
       (is (= 400 (:status (post-raw "5.5.5.5" "{not json"))))
       (is (= 204 (:status (post "5.5.5.5" valid-body)))))))

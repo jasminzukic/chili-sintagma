@@ -133,12 +133,13 @@
     (filterv #(= best (rank-criteria %)) teams)))
 
 (defn- record-time
-  "Adds current syntagma's time to stats"
+  "Adds current syntagma's time to stats.
+  Never negative, even when the clock goes backwards for some reason. (e.g. NTP corrections)"
   [game now]
   (let [until (min now (:turn-ends-at game))]
     (-> game
         (update-in [:combo-stats (current-combo game) :ms (round-id game)]
-                   + (- until (:shown-at game)))
+                   + (max 0 (- until (:shown-at game))))
         (assoc :shown-at now))))
 
 (defn combo-stats-rows

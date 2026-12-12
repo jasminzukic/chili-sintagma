@@ -423,6 +423,14 @@
                    (game/act {:type :correct :now 10000})
                    (game/act {:type :tick :now 300000}))]
       (is (= (assoc no-stats :verbal 50000) (:ms (stats game "c d"))))))
+  (testing "clock going backwards counts as 0, the next syntagma counts normally"
+    (let [game (-> (started-game)
+                   (game/act {:type :correct :now 3000})
+                   (game/act {:type :correct :now 1000})   ; clock went back 2 s
+                   (game/act {:type :correct :now 2500}))]
+      (is (= (assoc no-stats :verbal 3000) (:ms (stats game "a b"))))
+      (is (= (assoc no-stats :verbal 0) (:ms (stats game "c d"))))
+      (is (= (assoc no-stats :verbal 1500) (:ms (stats game "e f"))))))
   (testing "time adds up over turns, separately per round"
     (is (= (assoc no-stats :verbal 62000)
            (round-ms (-> (started-game)

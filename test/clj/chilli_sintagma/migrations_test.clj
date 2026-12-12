@@ -61,3 +61,26 @@
     (is (= "23505" (insert-error stats-row stats-row))))
   (testing "the same words in another round type get their own row"
     (is (nil? (insert-error stats-row (assoc stats-row :round_type "charades"))))))
+
+(defn- word-error
+  "Inserts word into table in a rolled-back transaction.
+  Returns SQLState of the failure, otherwise returns nil."
+  [table word]
+  (jdbc/with-transaction [tx test-db/*ds* {:rollback-only true}]
+    (try
+      (case table
+        :nouns           (sql/insert! tx :nouns {:language "en_us" :word word})
+        :adjective_forms (sql/insert! tx :adjective_forms
+                                      {:adjective_id 1 :word word :position "before"}))
+      nil
+      (catch PSQLException e
+        (.getSQLState e)))))
+
+(deftest word-format-test
+  (doseq [table [:nouns :adjective_forms]]
+    (testing (str (name table) " accepts")
+      (doseq [word ["zorb" "zorb-zorb" "zo'rb" "z\u00f6rb"]]
+        (is (nil? (word-error table word)) word)))
+    (testing (str (name table) " rejects") ; 23514 - CHECK violation
+      (doseq [word ["" "zo rb" "Zorb" "z0rb" "-zorb" "zorb-" "zo--rb" "zo’rb" "zo\u0308rb"]]
+        (is (= "23514" (word-error table word)) word)))))

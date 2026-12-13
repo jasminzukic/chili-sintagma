@@ -2,6 +2,7 @@
   (:require [ajax.core :as ajax]
             [re-frame.core :as rf]
             [day8.re-frame.http-fx]
+            [chilli-sintagma.db :as db]
             [chilli-sintagma.game :as game]))
 
 (rf/reg-cofx
@@ -61,9 +62,8 @@
 (rf/reg-event-fx
  ::leave-game
  (fn [{:keys [db]} _]
-   {:db (-> db
-            (assoc :game nil :active-panel :menu)
-            (update :room assoc
-                    :combos []
-                    :custom-combos []
-                    :combo-status nil))}))
+   {:db (assoc db
+               :game nil
+               :active-panel :menu
+               :room (assoc (:room db/default-db)
+                            :teams (get-in db [:room :teams])))}))

@@ -246,12 +246,8 @@
                        [::game-events/leave-game])]
     (is (nil? (:game db)))
     (is (= :menu (:active-panel db)))
-    (testing "fetched and custom syntagmas are cleared"
-      (is (= [] (get-in db [:room :combos])))
-      (is (= [] (get-in db [:room :custom-combos])))
-      (is (nil? (get-in db [:room :combo-status]))))
-    (testing "teams are kept"
-      (is (= ["A" "B"] (get-in db [:room :teams]))))))
+    (testing "room reset, only teams stay"
+      (is (= (assoc (:room db/default-db) :teams ["A" "B"]) (:room db))))))
 
 (defn- last-guess-db
   "app-db has one syntagma left in last round's turn."

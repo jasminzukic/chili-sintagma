@@ -54,11 +54,10 @@
   (get-in game [:remaining 0]))
 
 (defn merge-combos [combo-amount custom-combos api-combos]
-  (let [total (max combo-amount (count custom-combos))]
-    (->> api-combos
-         (remove (set custom-combos))
-         (take (- total (count custom-combos)))
-         (into custom-combos))))
+  (->> api-combos
+       (remove (set custom-combos))
+       (take (missing-combos combo-amount custom-combos))
+       (into custom-combos)))
 
 ;; ==== TURNS ====
 (defn- next-team-idx [game]

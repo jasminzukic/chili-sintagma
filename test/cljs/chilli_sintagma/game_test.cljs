@@ -1,9 +1,8 @@
 (ns chilli-sintagma.game-test
   (:require [cljs.test :refer [deftest is testing run-tests]]
             [chilli-sintagma.limits :refer [limits]]
-            [chilli-sintagma.game :as game]))
-
-(def combos ["a b" "c d" "e f" "g h" "i j"])
+            [chilli-sintagma.game :as game]
+            [chilli-sintagma.helpers :refer [combos]]))
 
 (defn- new-game []
   (game/new-game {:turn-duration 60} ["Chillies" "Peppers"] combos))
@@ -69,8 +68,8 @@
     (is (= 60 (:turn-duration game)))
     (is (= 60000 (:turn-ends-at game)))
     (is (false? (:skip-used? game)))
-    (is (= ["a b" "c d" "e f" "g h" "i j"] (:combos game)))
-    (is (= ["a b" "c d" "e f" "g h" "i j"] (:remaining game)))
+    (is (= combos (:combos game)))
+    (is (= combos (:remaining game)))
     (is (= [{:name "Chillies", :score 0, :skips 0}
             {:name "Peppers", :score 0, :skips 0}]
            (:teams game)))))

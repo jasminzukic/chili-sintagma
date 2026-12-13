@@ -3,19 +3,18 @@
             [re-frame.core :as rf]
             [re-frame.db :refer [app-db]]
             [chilli-sintagma.db :as db]
-            [chilli-sintagma.game :as game]
             [chilli-sintagma.events.core :as events]
             [chilli-sintagma.events.new-game :as new-game-events]
             [chilli-sintagma.events.room :as room-events]
             [chilli-sintagma.events.game :as game-events]
+            [chilli-sintagma.game :as game]
+            [chilli-sintagma.helpers :as h :refer [combos room-db]]
             [chilli-sintagma.limits :refer [limits]]
             [chilli-sintagma.rounds :refer [rounds]]))
 
 ;; in browser console, re-frame warns on every subscribe outside of a component
 ;; turn it off during tests
-(use-fixtures :once
-  {:before #(rf/set-loggers! {:warn (fn [& _])})
-   :after  #(rf/set-loggers! {:warn (.bind js/console.warn js/console)})})
+(use-fixtures :once h/quiet-warnings)
 
 (def ^:private effects
   "Effects the tested events asked for, as [fx-id value] pairs, instead of running them."
@@ -49,18 +48,6 @@
   (reset! app-db db)
   (rf/dispatch-sync event)
   @app-db)
-
-(def combos ["a b" "c d" "e f" "g h" "i j"])
-
-(defn- room-db
-  [teams custom-combos combo-status]
-  (-> db/default-db
-      (assoc-in [:settings :combo-amount] 5)
-      (update :room assoc
-              :teams teams
-              :custom-combos custom-combos
-              :combos combos
-              :combo-status combo-status)))
 
 ;; ==== CORE ====
 (deftest set-active-panel-test

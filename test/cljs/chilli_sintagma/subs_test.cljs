@@ -4,33 +4,20 @@
             [re-frame.db :refer [app-db]]
             [chilli-sintagma.db :as db]
             [chilli-sintagma.game :as game]
+            [chilli-sintagma.helpers :as h :refer [combos room-db]]
             [chilli-sintagma.subs.new-game :as new-game-subs]
             [chilli-sintagma.subs.room :as room-subs]
             [chilli-sintagma.subs.game :as game-subs]))
 
 ;; in browser console, re-frame warns on every subscribe outside of a component
 ;; turn it off during tests
-(use-fixtures :once
-  {:before #(rf/set-loggers! {:warn (fn [& _])})
-   :after  #(rf/set-loggers! {:warn (.bind js/console.warn js/console)})})
+(use-fixtures :once h/quiet-warnings)
 
 (defn- sub
   "Value of subscription `query` when app-db is `db`."
   [db query]
   (reset! app-db db)
   @(rf/subscribe query))
-
-(def combos ["a b" "c d" "e f" "g h" "i j"])
-
-(defn- room-db
-  "Room with combo-amount 5."
-  [teams custom-combos combo-status]
-  (-> db/default-db
-      (assoc-in [:settings :combo-amount] 5)
-      (update :room assoc
-              :teams teams
-              :custom-combos custom-combos
-              :combo-status combo-status)))
 
 ;; ==== NEW GAME ====
 (deftest settings-valid-test

@@ -29,8 +29,8 @@
   (let [was-turn? (= :turn (:phase old-game))
         is-turn? (= :turn (:phase new-game))]
     (cond
-      (and is-turn? (not was-turn?)) ::start-timer
-      (and was-turn? (not is-turn?)) ::stop-timer)))
+      (and is-turn? (not was-turn?)) [::start-timer]
+      (and was-turn? (not is-turn?)) [::stop-timer])))
 
 (defn- stats-effect [old-game new-game language]
   (when (and (= :game-over (:phase new-game))
@@ -55,8 +55,7 @@
    (let [game (:game db)
          new-game (game/act game (assoc action :now now))]
      {:db (assoc db :game new-game)
-      :fx [(when-let [effect (timer-effect game new-game)]
-             [effect])
+      :fx [(timer-effect game new-game)
            (stats-effect game new-game (get-in db [:settings :language]))]})))
 
 (rf/reg-event-fx

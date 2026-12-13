@@ -93,7 +93,7 @@
   [ds language rows]
   (let [params (->> rows
                     (map (fn [{:keys [first-word second-word round-type ms skips]}]
-                           [language first-word second-word (name round-type) ms skips]))
+                           [language first-word second-word round-type ms skips]))
                     sort)] ;; sort to avoid deadlocks
     (jdbc/with-transaction [tx ds]
       (jdbc/execute-batch! tx upsert-sql params {}))))

@@ -16,8 +16,8 @@
                  {:builder-fn rs/as-unqualified-lower-maps}))
 
 (def ^:private game
-  [{:first-word "red" :second-word "dog" :round-type :verbal :ms 1500 :skips 1}
-   {:first-word "red" :second-word "dog" :round-type :charades :ms 4000 :skips 0}])
+  [{:first-word "red" :second-word "dog" :round-type "verbal" :ms 1500 :skips 1}
+   {:first-word "red" :second-word "dog" :round-type "charades" :ms 4000 :skips 0}])
 
 (deftest add-stats!-test
   (testing "first game inserts one row per syntagma and round type"
@@ -42,9 +42,9 @@
   (testing "one invalid row saves nothing" ;; use different words than rest of the tests
     (is (thrown? Exception
           (combo-stats/add-stats! test-db/*ds* "en_us"
-                                  [{:first-word "blue" :second-word "cat" :round-type :verbal
+                                  [{:first-word "blue" :second-word "cat" :round-type "verbal"
                                     :ms 1000 :skips 0}
-                                   {:first-word "blue" :second-word "cat" :round-type :charades
+                                   {:first-word "blue" :second-word "cat" :round-type "charades"
                                     :ms -1 :skips 0}])))
     (is (empty? (stats test-db/*ds*)))))
 

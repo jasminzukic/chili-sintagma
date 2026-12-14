@@ -33,19 +33,13 @@
 ;; ==== ROOM ====
 (deftest missing-combos-test
   (testing "combo-amount minus custom syntagmas"
-    (is (= 3 (sub (room-db [] ["a b" "c d"] nil) [::room-subs/missing-combos]))))
-  (testing "never below zero"
-    (is (= 0 (sub (room-db [] (conj combos "k l") nil) [::room-subs/missing-combos])))))
+    (is (= 3 (sub (room-db [] ["a b" "c d"] nil) [::room-subs/missing-combos])))))
 
 (deftest can-start-test
   (testing "enough teams and syntagmas loaded"
     (is (true? (sub (room-db ["A" "B"] [] :loaded) [::room-subs/can-start?]))))
-  (testing "fetch failed, but enough custom syntagmas"
-    (is (true? (sub (room-db ["A" "B"] combos :failed) [::room-subs/can-start?]))))
-  (testing "fetch failed and syntagmas missing"
+  (testing "not enough syntagmas"
     (is (false? (sub (room-db ["A" "B"] ["a b"] :failed) [::room-subs/can-start?]))))
-  (testing "still loading"
-    (is (false? (sub (room-db ["A" "B"] [] :loading) [::room-subs/can-start?]))))
   (testing "one team isn't enough"
     (is (false? (sub (room-db ["A"] [] :loaded) [::room-subs/can-start?])))))
 

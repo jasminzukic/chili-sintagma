@@ -1,6 +1,7 @@
 (ns chilli-sintagma.views.room
   (:require [clojure.string :as str]
             [re-frame.core :as rf]
+            [chilli-sintagma.format :as format]
             [chilli-sintagma.limits :refer [limits]]
             [chilli-sintagma.events.core :as events]
             [chilli-sintagma.events.room :as room-events]
@@ -112,9 +113,8 @@
                (pos? missing))
       [:div.status-row
        [:p.form-error (str "Couldn't load syntagmas. Try again or add "
-                           missing
-                           " more custom syntagma"
-                           (when (<= 2 missing) "s") ".")]
+                           missing " more custom "
+                           (format/maybe-plural missing "syntagma") ".")]
        [:button.menu-btn.menu-btn--secondary.menu-btn--small
         {:type "button"
          :on-click #(rf/dispatch [::room-events/fetch-combos])}

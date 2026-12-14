@@ -11,6 +11,11 @@
     (is (= "0:01" (format/ms->clock 500)))
     (is (= "1:00" (format/ms->clock 59600)))))
 
+(deftest maybe-plural-test
+  (is (= "dogs" (format/maybe-plural 0 "dog")))
+  (is (= "dog" (format/maybe-plural 1 "dog")))
+  (is (= "dogs" (format/maybe-plural 2 "dog"))))
+
 (deftest skips-test
   (is (= "0 skips" (format/skips 0)))
   (is (= "1 skip" (format/skips 1)))

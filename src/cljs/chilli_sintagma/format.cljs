@@ -8,5 +8,8 @@
          ":"
          (.padStart (str (mod s 60)) 2 "0"))))
 
+(defn maybe-plural [n word]
+  (str word (when (not= 1 n) "s")))
+
 (defn skips [n]
-  (str n (if (= 1 n) " skip" " skips")))
+  (str n " " (maybe-plural n "skip")))

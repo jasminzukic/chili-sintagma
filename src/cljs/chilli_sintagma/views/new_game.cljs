@@ -7,35 +7,22 @@
             [chilli-sintagma.subs.new-game :as new-game-subs]
             [chilli-sintagma.views.components :as components]))
 
-(defn- combo-amount-field []
-  (let [combo-amount @(rf/subscribe [::new-game-subs/combo-amount])
-        min-combo-amount (get-in limits [:combo-amount :min])
-        max-combo-amount (get-in limits [:combo-amount :max])]
+(defn- number-setting-field
+  "Number input for settings `field`, limited by its entry in `limits`"
+  [{:keys [field label unit sub]}]
+  (let [value @(rf/subscribe sub)
+        {lo :min hi :max} (limits field)
+        id (name field)]
     [:div.form-group
-     [:label {:for "combo-count"}
-      (str "Total number of syntagmas (min " min-combo-amount ", max " max-combo-amount ")")]
-     [:input {:id        "combo-count"
+     [:label {:for id}
+      (str label " (min " lo unit ", max " hi unit ")")]
+     [:input {:id        id
               :type      "number"
-              :min       min-combo-amount
-              :max       max-combo-amount
-              :value     (or combo-amount "")
-              :on-change #(rf/dispatch [::new-game-events/set-settings-field :combo-amount
-                                        (parse-long (.. % -target -value))])}]]))
-
-(defn- turn-duration-field []
-  (let [turn-duration @(rf/subscribe [::new-game-subs/turn-duration])
-        min-turn-duration (get-in limits [:turn-duration :min])
-        max-turn-duration (get-in limits [:turn-duration :max])]
-    [:div.form-group
-     [:label {:for "turn-duration"}
-      (str "Time per turn (min " min-turn-duration "s, max " max-turn-duration "s)")]
-     [:input {:id "turn-duration"
-              :type "number"
-              :min min-turn-duration
-              :max max-turn-duration
-              :step 1
-              :value (or turn-duration "")
-              :on-change #(rf/dispatch [::new-game-events/set-settings-field :turn-duration
+              :min       lo
+              :max       hi
+              :step      1
+              :value     (or value "")
+              :on-change #(rf/dispatch [::new-game-events/set-settings-field field
                                         (parse-long (.. % -target -value))])}]]))
 
 (defn- create-room-button []
@@ -50,8 +37,13 @@
    [:div.panel-section
     [:h2.panel-label "Game options:"]
     [:div.panel-form
-     [combo-amount-field]
-     [turn-duration-field]]]
+     [number-setting-field {:field :combo-amount
+                            :label "Total number of syntagmas"
+                            :sub   [::new-game-subs/combo-amount]}]
+     [number-setting-field {:field :turn-duration
+                            :label "Time per turn"
+                            :unit  "s"
+                            :sub   [::new-game-subs/turn-duration]}]]]
    [create-room-button]
    [:button.menu-btn.menu-btn--ghost
     {:on-click #(rf/dispatch [::events/set-active-panel :menu])}

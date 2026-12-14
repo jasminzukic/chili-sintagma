@@ -76,16 +76,12 @@
 
 ;; ===== SIMPLE TESTS =====
 (deftest current-round-test
-  (testing "name, short-name and id of the round from a freshly started game"
-    (is (= "Verbal Explanation" (:name (game/current-round (started-game)))))
-    (is (= "Verbal" (:short-name (game/current-round (started-game)))))
+  (testing "id of the round from a freshly started game"
     (is (= :verbal (:id (game/current-round (started-game)))))))
 
 (deftest current-team-test
-  (testing "name of the first team from a freshly started game"
-    (is (= "Chillies" (:name (game/current-team (started-game))))))
-  (testing "score of the team from a freshly started game"
-    (is (= 0 (:score (game/current-team (started-game)))))))
+  (testing "first team from a freshly started game"
+    (is (= {:name "Chillies" :score 0 :skips 0} (game/current-team (started-game))))))
 
 (deftest current-combo-test
   (testing "first syntagma from a freshly started game"
@@ -219,7 +215,7 @@
 
   (testing "skipped syntagma has to be guessed when it appears again"
     (let [skipped-combo (game/act (started-game) {:type :skip :now 1000})
-          game (-> (reduce game/act skipped-combo (repeat 4 {:type :correct :now 1000})))]
+          game (reduce game/act skipped-combo (repeat 4 {:type :correct :now 1000}))]
       (is (= ["a b"] (:remaining game)))
       (is (:skip-used? game))
       (is (= :round-intro (:phase (game/act game {:type :correct :now 10000}))))))

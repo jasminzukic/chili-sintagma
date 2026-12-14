@@ -75,16 +75,11 @@
       (is (= 4 (count rows)))
       (is (= {:first-word "red" :second-word "dog" :round-type "verbal" :ms 1500 :skips 1}
              (first rows)))))
-  (testing "custom syntagma words that aren't in the database are ok"
-    (is (:rows (combo-stats/check-request
-                (-> valid-body
-                    (assoc-in [:stats 0 :combo] "asdf qwer")
-                    (assoc-in [:stats 1 :combo] "asdf qwer"))))))
   (testing "maximum number of combos is valid"
     (is (:rows (combo-stats/check-request
                 (body-with-combos (get-in limits [:combo-amount :max]))))))
-  (testing "hyphens and apostrophes inside words are valid"
-    (doseq [combo ["well-known dog" "l'eau froide"]]
+  (testing "custom words, hyphens and apostrophes are valid combos"
+    (doseq [combo ["asdf qwer" "well-known dog" "l'eau froide"]]
       (is (:rows (combo-stats/check-request (with-combo valid-body combo))) combo)))
   (testing "shape failures are :invalid"
     (doseq [[desc body]

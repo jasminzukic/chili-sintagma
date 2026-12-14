@@ -16,7 +16,12 @@ CREATE TABLE nouns (
   word       text   NOT NULL,
   features   jsonb  NOT NULL DEFAULT '{}',
   categories text[] NOT NULL DEFAULT '{basic}',
-  UNIQUE (language, word, features)
+  UNIQUE (language, word, features),
+  -- Same rule as chilli-sintagma.combo-format (one word): keep them in sync.
+  CONSTRAINT nouns_word_format CHECK (
+    word ~ '^[[:alpha:]]+([''-][[:alpha:]]+)*$'
+    AND word = lower(word)
+    AND word IS NFC NORMALIZED)
 );
 --;;
 CREATE INDEX nouns_features_idx ON nouns USING gin (features jsonb_path_ops);
@@ -35,7 +40,12 @@ CREATE TABLE adjective_forms (
   word         text   NOT NULL,           -- 'roja'
   requires     jsonb  NOT NULL DEFAULT '{}',  -- {"gender": "f", "number": "sg"}
   position     text   NOT NULL CHECK (position IN ('before', 'after')),
-  UNIQUE (adjective_id, word, requires)
+  UNIQUE (adjective_id, word, requires),
+  -- Same rule as chilli-sintagma.combo-format (one word): keep them in sync.
+  CONSTRAINT adjective_forms_word_format CHECK (
+    word ~ '^[[:alpha:]]+([''-][[:alpha:]]+)*$'
+    AND word = lower(word)
+    AND word IS NFC NORMALIZED)
 );
 --;;
 CREATE INDEX adjective_forms_adjective_id_idx ON adjective_forms (adjective_id);

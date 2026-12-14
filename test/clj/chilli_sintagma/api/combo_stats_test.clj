@@ -16,17 +16,20 @@
   {:language "en_us"
    :stats [{:combo "red dog" :round "verbal" :ms 1500 :skips 1}]})
 
-(defn- post
-  ([ip body] (post ip body (m/encode "application/json" body)))
-  ([ip _ json-stream]
-   (handler/app {:request-method :post
-                 :uri            "/api/combo-stats"
-                 :remote-addr    ip
-                 :headers        {"content-type" "application/json"}
-                 :body           json-stream})))
+(defn- request
+  "POST /api/combo-stats from ip, with body-stream as the JSON body"
+  [ip body-stream]
+  {:request-method :post
+   :uri            "/api/combo-stats"
+   :remote-addr    ip
+   :headers        {"content-type" "application/json"}
+   :body           body-stream})
+
+(defn- post [ip body]
+  (handler/app (request ip (m/encode "application/json" body))))
 
 (defn- post-raw [ip ^String s]
-  (post ip nil (ByteArrayInputStream. (.getBytes s "UTF-8"))))
+  (handler/app (request ip (ByteArrayInputStream. (.getBytes s "UTF-8")))))
 
 (deftest post-combo-stats-test
   (testing "valid stats are saved and answered with 204"

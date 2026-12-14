@@ -49,6 +49,12 @@
   (rf/dispatch-sync event)
   @app-db)
 
+(defn- effects-of
+  "app-db and the effects after dispatching"
+  [db event]
+  (reset! effects [])
+  [(dispatched db event) @effects])
+
 ;; ==== CORE ====
 (deftest set-active-panel-test
   (is (= :room (:active-panel (dispatched db/default-db [::events/set-active-panel :room])))))
@@ -205,33 +211,24 @@
          :active-panel :game
          :game (game/new-game {:turn-duration 60} ["A" "B"] combos)))
 
-;; effects fixture runs once per deftest, so each timer case is its own deftest
 (deftest action-now-test
   (testing "action gets time from ::now cofx"
     (is (= (+ now 60000)
            (get-in (dispatched (game-db) [::game-events/action {:type :ready}])
                    [:game :turn-ends-at])))))
 
-(deftest action-start-timer-test
-  (testing "pressing 'ready' starts the timer"
-    (dispatched (game-db) [::game-events/action {:type :ready}])
-    (is (= [[::game-events/start-timer nil]] @effects))))
-
-(deftest action-keep-timer-test
-  (testing "action during turn leaves timer alone"
-    (let [db (dispatched (game-db) [::game-events/action {:type :ready}])]
-      (reset! effects [])
-      (dispatched db [::game-events/action {:type :correct}])
-      (is (= [] @effects)))))
-
-(deftest action-stop-timer-test
-  (testing "time running out stops the timer"
-    (let [db (-> (game-db)
-                 (assoc-in [:game :phase] :turn)
-                 (assoc-in [:game :turn-ends-at] now))]
-      (is (= :next-team (get-in (dispatched db [::game-events/action {:type :tick}])
-                                [:game :phase])))
-      (is (= [[::game-events/stop-timer nil]] @effects)))))
+(deftest action-timer-test
+  (let [[db ready-fx] (effects-of (game-db) [::game-events/action {:type :ready}])
+        [db correct-fx] (effects-of db [::game-events/action {:type :correct}])
+        [db tick-fx] (effects-of (assoc-in db [:game :turn-ends-at] now)
+                                 [::game-events/action {:type :tick}])]
+    (testing "pressing 'ready' starts the timer and sends no stats"
+      (is (= [[::game-events/start-timer nil]] ready-fx)))
+    (testing "action during turn leaves timer alone"
+      (is (= [] correct-fx)))
+    (testing "time running out stops the timer"
+      (is (= :next-team (get-in db [:game :phase])))
+      (is (= [[::game-events/stop-timer nil]] tick-fx)))))
 
 (deftest action-wrong-phase-test
   (testing "wrong-phase action does nothing"
@@ -267,8 +264,3 @@
       (is (= :post (:method request)))
       (is (= "/api/combo-stats" (:uri request)))
       (is (= (game/stats-request (:game db) "en_us") (:params request))))))
-
-(deftest action-no-stats-test
-  (testing "actions that don't end the game send nothing"
-    (dispatched (game-db) [::game-events/action {:type :ready}])
-    (is (not-any? #(= :http-xhrio (first %)) @effects))))

@@ -4,10 +4,12 @@
             [ring.middleware.params :as params]
             [chilli-sintagma.api.combos :as combos-api]
             [chilli-sintagma.api.combo-stats :as combo-stats-api]
+            [chilli-sintagma.body-limit :as body-limit]
             [chilli-sintagma.rate-limit :as rate-limit]))
 
 (def api-routes
   ["/api" {:middleware [rate-limit/wrap-rate-limit
+                        body-limit/wrap-body-limit
                         params/wrap-params
                         muuntaja/wrap-exception
                         muuntaja/wrap-format]}

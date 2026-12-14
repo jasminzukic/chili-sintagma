@@ -2,6 +2,7 @@
   (:require [clojure.test :refer [deftest is testing use-fixtures]]
             [muuntaja.core :as m]
             [chilli-sintagma.bans :as bans]
+            [chilli-sintagma.body-limit :as body-limit]
             [chilli-sintagma.combo-stats :as combo-stats]
             [chilli-sintagma.handler :as handler]
             [chilli-sintagma.rate-limit :as rate-limit])
@@ -53,3 +54,9 @@
     (testing "malformed JSON gets 400 without a ban"
       (is (= 400 (:status (post-raw "5.5.5.5" "{not json"))))
       (is (= 204 (:status (post "5.5.5.5" valid-body)))))))
+
+(deftest body-limit-test
+  (with-redefs [combo-stats/add-stats! (fn [& _])]
+    (testing "body over limit gets 413 and doesn't ban the client"
+      (is (= 413 (:status (post-raw "1.1.1.1" (apply str (repeat (inc body-limit/max-bytes) " "))))))
+      (is (= 204 (:status (post "1.1.1.1" valid-body)))))))

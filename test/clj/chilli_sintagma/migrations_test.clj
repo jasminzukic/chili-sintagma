@@ -34,17 +34,21 @@
   {:language "en_us" :first_word "red" :second_word "dog" :round_type "verbal"
    :times_played 1 :total_ms 1500 :skips 0})
 
-(defn- insert-error
-  "Inserts rows into combo_stats in a rolled-back transaction.
-  Returns SQLState of the failure, otherwise returns nil"
-  [& rows]
+(defn- sql-state
+  "Calls (f tx) in a rolled-back transaction.
+  Returns SQLState of the failure or nil"
+  [f]
   (jdbc/with-transaction [tx test-db/*ds* {:rollback-only true}]
     (try
-      (doseq [row rows]
-        (sql/insert! tx :combo_stats row))
+      (f tx)
       nil
       (catch PSQLException e
         (.getSQLState e)))))
+
+(defn- insert-error
+  "SQLState of inserting rows into combo_stats, or nil"
+  [& rows]
+  (sql-state (fn [tx] (doseq [row rows] (sql/insert! tx :combo_stats row)))))
 
 (deftest combo-stats-table-test
   (testing "valid row is accepted"
@@ -62,19 +66,15 @@
   (testing "the same words in another round type get their own row"
     (is (nil? (insert-error stats-row (assoc stats-row :round_type "charades"))))))
 
+(def ^:private word-row
+  "A valid row per table, without word"
+  {:nouns           {:language "en_us"}
+   :adjective_forms {:adjective_id 1 :position "before"}})
+
 (defn- word-error
-  "Inserts word into table in a rolled-back transaction.
-  Returns SQLState of the failure, otherwise returns nil."
+  "SQLState of inserting word into table, or nil"
   [table word]
-  (jdbc/with-transaction [tx test-db/*ds* {:rollback-only true}]
-    (try
-      (case table
-        :nouns           (sql/insert! tx :nouns {:language "en_us" :word word})
-        :adjective_forms (sql/insert! tx :adjective_forms
-                                      {:adjective_id 1 :word word :position "before"}))
-      nil
-      (catch PSQLException e
-        (.getSQLState e)))))
+  (sql-state (fn [tx] (sql/insert! tx table (assoc (word-row table) :word word)))))
 
 (deftest word-format-test
   (doseq [table [:nouns :adjective_forms]]

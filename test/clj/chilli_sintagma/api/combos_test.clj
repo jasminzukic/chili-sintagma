@@ -1,7 +1,7 @@
 (ns chilli-sintagma.api.combos-test
-  (:require [clojure.string :as str]
-            [clojure.test :refer [deftest is testing use-fixtures]]
+  (:require [clojure.test :refer [deftest is testing use-fixtures]]
             [muuntaja.core :as m]
+            [ring.util.codec :refer [form-encode]]
             [chilli-sintagma.combos :as combos]
             [chilli-sintagma.handler :as handler]
             [chilli-sintagma.rate-limit :as rate-limit]))
@@ -12,15 +12,10 @@
 
 (use-fixtures :each (fn [test] (reset! rate-limit/requests {}) (test)))
 
-(defn- params->str [m]
-  (->> m
-       (mapv (fn [[k v]] (str (name k) "=" v)))
-       (str/join "&")))
-
 (defn- get-combos [query-params]
   (handler/app {:request-method :get
                 :uri            "/api/combos"
-                :query-string   (params->str query-params)}))
+                :query-string   (form-encode query-params)}))
 
 (defn- fake-combos
   "Replacement function for random-combos"

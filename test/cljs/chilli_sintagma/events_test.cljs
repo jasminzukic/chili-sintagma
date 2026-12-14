@@ -3,6 +3,7 @@
             [re-frame.core :as rf]
             [re-frame.db :refer [app-db]]
             [chilli-sintagma.db :as db]
+            [chilli-sintagma.fx :as fx]
             [chilli-sintagma.events.core :as events]
             [chilli-sintagma.events.new-game :as new-game-events]
             [chilli-sintagma.events.room :as room-events]
@@ -29,9 +30,9 @@
   []
   (reset! restore-handlers (rf/make-restore-fn))
   (reset! effects [])
-  (doseq [fx-id [:http-xhrio :dispatch ::game-events/start-timer ::game-events/stop-timer]]
+  (doseq [fx-id [:http-xhrio :dispatch ::fx/start-interval ::fx/stop-interval]]
     (rf/reg-fx fx-id (fn [value] (swap! effects conj [fx-id value]))))
-  (rf/reg-cofx ::game-events/now #(assoc % :now now)))
+  (rf/reg-cofx ::fx/now #(assoc % :now now)))
 
 (defn- restore-effects
   "Puts back the real handlers and app-db."
@@ -223,12 +224,15 @@
         [db tick-fx] (effects-of (assoc-in db [:game :turn-ends-at] now)
                                  [::game-events/action {:type :tick}])]
     (testing "pressing 'ready' starts the timer and sends no stats"
-      (is (= [[::game-events/start-timer nil]] ready-fx)))
+      (is (= [[::fx/start-interval {:id    :turn-timer
+                                    :event [::game-events/action {:type :tick}]
+                                    :ms    1000}]]
+             ready-fx)))
     (testing "action during turn leaves timer alone"
       (is (= [] correct-fx)))
     (testing "time running out stops the timer"
       (is (= :next-team (get-in db [:game :phase])))
-      (is (= [[::game-events/stop-timer nil]] tick-fx)))))
+      (is (= [[::fx/stop-interval :turn-timer]] tick-fx)))))
 
 (deftest action-wrong-phase-test
   (testing "wrong-phase action does nothing"

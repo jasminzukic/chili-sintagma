@@ -25,3 +25,12 @@ A Web app for a party game where teams try to guess adjective-noun pairs (syntag
 - next round's first team starts with only the remaining time from previous round
 - when the last round finishes, the team with most points wins
   - if there are ties in scores, then the team with fewer skips wins
+
+
+## License
+
+Copyright (C) 2026 jasminzukic
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version. See [LICENSE](LICENSE).

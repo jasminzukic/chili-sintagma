@@ -1,0 +1,12 @@
+.git
+node_modules
+target
+.shadow-cljs
+.cpcache
+.clj-kondo
+.lsp
+.lein-*
+.nrepl-port
+.prepl-port
+profiles.clj
+resources/public/js/compiled

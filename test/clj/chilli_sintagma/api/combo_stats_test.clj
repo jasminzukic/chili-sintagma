@@ -60,3 +60,13 @@
     (testing "body over limit gets 413 and doesn't ban the client"
       (is (= 413 (:status (post-raw "1.1.1.1" (apply str (repeat (inc body-limit/max-bytes) " "))))))
       (is (= 204 (:status (post "1.1.1.1" valid-body)))))))
+
+(deftest behind-proxy-test
+  (with-redefs [combo-stats/add-stats! (fn [& _])]
+    (let [via-proxy (fn [ip body]
+                      (handler/app (-> (request "127.0.0.1" (m/encode "application/json" body))
+                                       (assoc-in [:headers "x-real-ip"] ip))))]
+      (testing "ban behind the proxy hits only that client"
+        (is (= 400 (:status (via-proxy "7.7.7.7" (assoc-in valid-body [:stats 0 :ms] -1)))))
+        (is (= 403 (:status (via-proxy "7.7.7.7" valid-body))))
+        (is (= 204 (:status (via-proxy "8.8.8.8" valid-body))))))))

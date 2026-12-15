@@ -19,6 +19,10 @@
   :plugins [[lein-environ "1.2.0"]]
   :source-paths ["src/clj" "src/cljc"]
   :test-paths ["test/clj"]
+  :target-path "target/%s"
   :main chilli-sintagma.core
   :repl-options {:init-ns chilli-sintagma.core}
-  :profiles {:dev [:profiles/dev]})
+  :profiles {:dev [:profiles/dev]
+             :uberjar {:aot          [chilli-sintagma.core]
+                       :jvm-opts     ["-Dclojure.compiler.direct-linking=true"]
+                       :uberjar-name "chilli-sintagma.jar"}})

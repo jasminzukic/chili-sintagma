@@ -3,7 +3,8 @@
             [ring.adapter.jetty :as jetty]
             [chilli-sintagma.db :as db]
             [chilli-sintagma.handler :as handler])
-  (:import [org.eclipse.jetty.server Server]))
+  (:import [org.eclipse.jetty.server Server])
+  (:gen-class))
 
 (defonce server (atom nil))
 
@@ -36,5 +37,6 @@
   (db/stop!)
   (println "Server stopped!"))
 
-(defn -main []
+(defn -main [& _args]
+  (.addShutdownHook (Runtime/getRuntime) (Thread. ^Runnable stop!))
   (start!))

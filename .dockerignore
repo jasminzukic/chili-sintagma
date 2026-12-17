@@ -4,6 +4,7 @@ target
 .shadow-cljs
 .cpcache
 .clj-kondo
+.env
 .lsp
 .lein-*
 .nrepl-port

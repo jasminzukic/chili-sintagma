@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP - during first-start init, Postgres only listens on its socket
+      # so this stays unhealthy until the role and database exist.
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    image: chilli-sintagma
+    restart: unless-stopped
+    # (MaxRAMPercentage=75 in the Dockerfile)
+    mem_limit: 1g
+    memswap_limit: 1g
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/chilli_sintagma
+      DATABASE_USER: chilli_sintagma
+      DATABASE_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+    ports:
+      # Only on the host's loopback, where nginx connects.
+      # real_ip.clj trusts X-Real-IP from any private address,
+      # which is safe only while nothing else can reach this port
+      - "127.0.0.1:3000:3000"
+
+volumes:
+  db-data:

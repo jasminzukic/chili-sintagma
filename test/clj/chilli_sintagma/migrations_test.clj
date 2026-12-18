@@ -84,3 +84,13 @@
     (testing (str (name table) " rejects") ; 23514 - CHECK violation
       (doseq [word ["" "zo rb" "Zorb" "z0rb" "-zorb" "zorb-" "zo--rb" "zo’rb" "zo\u0308rb"]]
         (is (= "23514" (word-error table word)) word)))))
+
+(deftest check-features-search-path-test
+  ;; Restoring a pg_dump script runs the trigger with an empty search_path
+  (doseq [table [:nouns :adjective_forms]]
+    (testing (str (name table) " accepts rows with an empty search_path")
+      (is (nil? (sql-state
+                 (fn [tx]
+                   (jdbc/execute! tx ["SET LOCAL search_path TO ''"])
+                   (sql/insert! tx (keyword (str "public." (name table)))
+                                (assoc (word-row table) :word "zorb")))))))))

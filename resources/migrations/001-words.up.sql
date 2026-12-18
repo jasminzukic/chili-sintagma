@@ -77,7 +77,9 @@ BEGIN
   END IF;
   RETURN NEW;
 END
-$$ LANGUAGE plpgsql;
+$$ LANGUAGE plpgsql
+-- pg_dump scripts empty search_path, and restoring them fires this trigger
+SET search_path = public;
 --;;
 CREATE TRIGGER nouns_check_features
   BEFORE INSERT OR UPDATE OF language, features ON nouns

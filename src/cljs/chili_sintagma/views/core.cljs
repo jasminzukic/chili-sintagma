@@ -3,13 +3,22 @@
    [re-frame.core :as rf]
    [chili-sintagma.events.core :as events]
    [chili-sintagma.subs.core :as subs]
+   [chili-sintagma.version :refer [version]]
    [chili-sintagma.views.components :as components]
    [chili-sintagma.views.new-game :as new-game]
    [chili-sintagma.views.room :as room]
    [chili-sintagma.views.game :as game]))
 
+(def ^:private source-url "https://github.com/jasminzukic/chili-sintagma")
+
+(defn- footer []
+  [:footer.app-footer
+   "v" version " · © 2026 jasminzukic · "
+   [:a {:href source-url :target "_blank" :rel "noopener noreferrer"}
+    "Source code"]])
+
 (defn menu-panel []
-  [:div.page
+  [:div.page.page--with-footer
    [components/title]
    [:p.subtitle "Party game for smart people"]
    [:nav.menu
@@ -17,7 +26,8 @@
      {:on-click #(rf/dispatch [::events/set-active-panel :new-game])}
      "Start new game"]
     [:button.menu-btn.menu-btn--secondary
-     "Join game (SOON!)"]]])
+     "Join game (SOON!)"]]
+   [footer]])
 
 (defn main-panel []
   (let [active-panel @(rf/subscribe [::subs/active-panel])]

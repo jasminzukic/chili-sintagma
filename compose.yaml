@@ -27,8 +27,8 @@ services:
       db:
         condition: service_healthy
     environment:
-      DATABASE_URL: jdbc:postgresql://db:5432/chilli_sintagma
-      DATABASE_USER: chilli_sintagma
+      DATABASE_URL: jdbc:postgresql://db:5432/chili_sintagma
+      DATABASE_USER: chili_sintagma
       DATABASE_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
     ports:
       # Only on the host's loopback, where nginx connects.

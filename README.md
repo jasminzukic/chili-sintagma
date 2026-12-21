@@ -1,4 +1,4 @@
-# Chilli Sintagma
+# Chili Sintagma
 
 A Web app for a party game where teams try to guess adjective-noun pairs (syntagmas) using progressively harder means of communication.
 

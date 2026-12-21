@@ -2,5 +2,5 @@
 
 (defn title []
   [:div.title-row
-   [:h1.title "Chilli Sintagma"]
+   [:h1.title "Chili Sintagma"]
    [:img.mirrored {:src "/favicon.svg" :width "52" :height "52" :alt ""}]])

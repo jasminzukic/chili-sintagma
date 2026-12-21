@@ -1,5 +1,5 @@
 :root {
-    --chilli: #dc2626;
+    --chili: #dc2626;
     --background: #fff9f5;
     --surface: white;
     --surface-muted: #f5eee9;
@@ -54,7 +54,7 @@ h1, h2, h3,
 }
 
 :focus-visible {
-    outline: 2px solid var(--chilli);
+    outline: 2px solid var(--chili);
     outline-offset: 2px;
 }
 
@@ -66,7 +66,7 @@ h1, h2, h3,
 
 .title {
     font-family: var(--font-logo);
-    color: var(--chilli);
+    color: var(--chili);
     margin: 0;
     font-size: clamp(1.6rem, 8vw, 2.4rem);
 }
@@ -94,7 +94,7 @@ h1, h2, h3,
     padding: 14px 32px;
     border-radius: var(--radius-pill);
     cursor: pointer;
-    border: 2px solid var(--chilli);
+    border: 2px solid var(--chili);
     transition: opacity 0.15s;
 }
 
@@ -114,13 +114,13 @@ h1, h2, h3,
 }
 
 .menu-btn--primary {
-    background: var(--chilli);
+    background: var(--chili);
     color: var(--surface);
 }
 
 .menu-btn--secondary {
     background: var(--surface);
-    color: var(--chilli);
+    color: var(--chili);
 }
 
 .menu-btn--ghost {
@@ -178,13 +178,13 @@ h1, h2, h3,
 }
 
 .form-group :is(input, select):focus {
-    border-color: var(--chilli);
-    outline: 2px solid color-mix(in srgb, var(--chilli) 25%, transparent);
+    border-color: var(--chili);
+    outline: 2px solid color-mix(in srgb, var(--chili) 25%, transparent);
     outline-offset: 1px;
 }
 
 .form-error {
-    color: var(--chilli);
+    color: var(--chili);
     font-size: 0.9rem;
     margin: 0;
 }
@@ -262,12 +262,12 @@ h1, h2, h3,
 
 @media (hover: hover) {
     .entry-list-item__remove:hover {
-        color: var(--chilli);
+        color: var(--chili);
     }
 }
 
 .scoreboard__row--winner {
-    background: var(--chilli);
+    background: var(--chili);
     color: var(--surface);
     font-weight: 600;
 }
@@ -306,7 +306,7 @@ h1, h2, h3,
     padding: 20px 16px;
     background: var(--surface);
     border: 1.5px solid var(--border);
-    border-top: 4px solid var(--chilli);
+    border-top: 4px solid var(--chili);
     border-radius: var(--radius-md);
 }
 
@@ -320,7 +320,7 @@ h1, h2, h3,
     margin: 0 0 4px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--chilli);
+    color: var(--chili);
 }
 
 .round-name {
@@ -336,7 +336,7 @@ h1, h2, h3,
     font-size: 1.4rem;
     font-weight: 600;
     margin: 6px 0 0;
-    color: var(--chilli);
+    color: var(--chili);
 }
 
 .leftover-time {
@@ -355,7 +355,7 @@ h1, h2, h3,
 }
 
 .turn-timer {
-    color: var(--chilli);
+    color: var(--chili);
     font-size: 3rem;
     font-weight: 700;
     margin: 0 0 32px;

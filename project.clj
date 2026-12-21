@@ -1,4 +1,7 @@
-(defproject chili-sintagma "0.0.1"
+(defproject chili-sintagma
+  ;; Version number lives in src/cljc/../version.cljc, shared with the frontend
+  (let [forms (read-string (str "[" (slurp "src/cljc/chili_sintagma/version.cljc") "]"))]
+    (some (fn [[op sym v]] (when (= [op sym] '[def version]) v)) forms))
   :description "Party game for smart people"
   :url "https://github.com/jasminzukic/chili-sintagma"
   :license {:name "AGPL-3.0-or-later"

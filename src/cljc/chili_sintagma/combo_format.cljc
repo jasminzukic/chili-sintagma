@@ -1,6 +1,9 @@
 (ns chili-sintagma.combo-format
   (:require [clojure.string :as str]))
 
+(defn words [combo]
+  (str/split combo #" "))
+
 ;; two words; a hyphen or an apostrophe may join letters inside a word
 (def ^:private combo-re
   #"(?u)\p{L}+(?:['-]\p{L}+)* \p{L}+(?:['-]\p{L}+)*")

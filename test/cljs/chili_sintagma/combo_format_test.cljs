@@ -2,6 +2,12 @@
   (:require [cljs.test :refer [deftest is testing]]
             [chili-sintagma.combo-format :as combo-format]))
 
+(deftest words-test
+  (is (= ["red" "dog"] (combo-format/words "red dog")))
+  (testing "a hyphen or an apostrophe stays inside its word"
+    (is (= ["dog-friendly" "world"] (combo-format/words "dog-friendly world")))
+    (is (= ["l'eau" "froide"] (combo-format/words "l'eau froide")))))
+
 (deftest normalize-test
   (is (= "red dog" (combo-format/normalize "  Red \t DOG ")))
   (is (= "l'eau froide" (combo-format/normalize "L’eau froide")))

@@ -373,6 +373,10 @@ h1, h2, h3,
     margin: 0;
 }
 
+.turn-combo__word {
+    display: block;
+}
+
 /* COMBO STATS */
 .combo-stats {
     list-style: none;

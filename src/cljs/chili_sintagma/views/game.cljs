@@ -1,6 +1,7 @@
 (ns chili-sintagma.views.game
   (:require [clojure.string :as str]
             [re-frame.core :as rf]
+            [chili-sintagma.combo-format :refer [words]]
             [chili-sintagma.format :as format]
             [chili-sintagma.events.game :as game-events]
             [chili-sintagma.subs.game :as game-subs]
@@ -76,7 +77,10 @@
        (for [[i digit] (map-indexed vector (str seconds))]
          ^{:key i}
          [:span.turn-timer__digit digit])]
-      [:p.turn-combo combo]]
+      [:p.turn-combo
+       (for [[i word] (map-indexed vector (words combo))]
+         ^{:key i}
+         [:span.turn-combo__word word])]]
      [:div.menu
       [:button.menu-btn.menu-btn--primary
        {:on-click #(rf/dispatch [::game-events/action {:type :correct}])}

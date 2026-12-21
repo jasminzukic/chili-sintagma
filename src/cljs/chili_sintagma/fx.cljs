@@ -1,0 +1,23 @@
+(ns chili-sintagma.fx
+  "Generic effects and coeffects"
+  (:require [re-frame.core :as rf]))
+
+(rf/reg-cofx
+ ::now
+ (fn [cofx]
+   (assoc cofx :now (js/Date.now))))
+
+(defonce ^:private intervals
+  (atom {})) ;; id -> js interval id
+
+(defn- stop-interval! [id]
+  (some-> (get @intervals id) js/clearInterval)
+  (swap! intervals dissoc id))
+
+(rf/reg-fx
+ ::start-interval
+ (fn [{:keys [id event ms]}]
+   (stop-interval! id) ;; starting a running id replaces it
+   (swap! intervals assoc id (js/setInterval #(rf/dispatch event) ms))))
+
+(rf/reg-fx ::stop-interval stop-interval!)

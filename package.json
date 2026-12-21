@@ -1,5 +1,5 @@
 {
-  "name": "chilli-sintagma",
+  "name": "chili-sintagma",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "ancient": "clojure -Sdeps '{:deps {com.github.liquidz/antq {:mvn/version \"RELEASE\"}}}' -m antq.core",

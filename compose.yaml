@@ -18,7 +18,7 @@ services:
 
   app:
     build: .
-    image: chilli-sintagma
+    image: chili-sintagma
     restart: unless-stopped
     # (MaxRAMPercentage=75 in the Dockerfile)
     mem_limit: 1g

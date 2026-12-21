@@ -1,0 +1,270 @@
+(ns chili-sintagma.events-test
+  (:require [cljs.test :refer [deftest is testing use-fixtures]]
+            [re-frame.core :as rf]
+            [re-frame.db :refer [app-db]]
+            [chili-sintagma.db :as db]
+            [chili-sintagma.fx :as fx]
+            [chili-sintagma.events.core :as events]
+            [chili-sintagma.events.new-game :as new-game-events]
+            [chili-sintagma.events.room :as room-events]
+            [chili-sintagma.events.game :as game-events]
+            [chili-sintagma.game :as game]
+            [chili-sintagma.helpers :as h :refer [combos room-db]]
+            [chili-sintagma.limits :refer [limits]]
+            [chili-sintagma.rounds :refer [rounds]]))
+
+;; in browser console, re-frame warns on every subscribe outside of a component
+;; turn it off during tests
+(use-fixtures :once h/quiet-warnings)
+
+(def ^:private effects
+  "Effects the tested events asked for, as [fx-id value] pairs, instead of running them."
+  (atom []))
+
+(def ^:private now 1000)
+
+(def ^:private restore-handlers (atom nil))
+
+(defn- stub-effects
+  "Records the effects and fixes the ::now coeffect."
+  []
+  (reset! restore-handlers (rf/make-restore-fn))
+  (reset! effects [])
+  (doseq [fx-id [:http-xhrio :dispatch ::fx/start-interval ::fx/stop-interval]]
+    (rf/reg-fx fx-id (fn [value] (swap! effects conj [fx-id value]))))
+  (rf/reg-cofx ::fx/now #(assoc % :now now)))
+
+(defn- restore-effects
+  "Puts back the real handlers and app-db."
+  []
+  (@restore-handlers))
+
+(use-fixtures :each
+  {:before stub-effects
+   :after  restore-effects})
+
+(defn- dispatched
+  "app-db after dispatching `event` on `db`."
+  [db event]
+  (reset! app-db db)
+  (rf/dispatch-sync event)
+  @app-db)
+
+(defn- effects-of
+  "app-db and the effects after dispatching"
+  [db event]
+  (reset! effects [])
+  [(dispatched db event) @effects])
+
+;; ==== CORE ====
+(deftest set-active-panel-test
+  (is (= :room (:active-panel (dispatched db/default-db [::events/set-active-panel :room])))))
+
+;; ==== NEW GAME ====
+(deftest set-settings-field-test
+  (testing "stores value"
+    (is (= 30 (get-in (dispatched db/default-db [::new-game-events/set-settings-field :turn-duration 30])
+                      [:settings :turn-duration]))))
+  (testing "cleared input stores nil"
+    (is (nil? (get-in (dispatched db/default-db [::new-game-events/set-settings-field :combo-amount nil])
+                      [:settings :combo-amount])))))
+
+;; ==== TEAMS ====
+(defn- add-team
+  "app-db after typing `input` and adding it to a room with `teams`."
+  [teams input]
+  (-> db/default-db
+      (assoc-in [:room :teams] teams)
+      (dispatched [::room-events/set-team-input input])
+      (dispatched [::room-events/add-team])))
+
+(deftest set-team-input-test
+  (let [db (dispatched (assoc-in db/default-db [:ui :team-error] :too-short)
+                       [::room-events/set-team-input "ab"])]
+    (is (= "ab" (get-in db [:ui :team-input])))
+    (testing "typing clears the error"
+      (is (nil? (get-in db [:ui :team-error]))))))
+
+(deftest add-team-test
+  (testing "valid name is added and input is cleared"
+    (let [db (add-team ["Peppers"] "Chillies")]
+      (is (= ["Peppers" "Chillies"] (get-in db [:room :teams])))
+      (is (= "" (get-in db [:ui :team-input])))
+      (is (nil? (get-in db [:ui :team-error])))))
+  (testing "whitespace is cleaned up"
+    (is (= ["Hot Chillies"] (get-in (add-team [] "  Hot   Chillies ") [:room :teams]))))
+  (testing "accept all kinds of letters"
+    (is (= ["Čili Paprike"] (get-in (add-team [] "Čili Paprike") [:room :teams]))))
+  (testing "errors"
+    (let [max-teams (get-in limits [:team-amount :max])
+          max-length (get-in limits [:team-name-length :max])
+          full-teams (mapv #(str "Team " %) (range max-teams))]
+      (doseq [[error teams input] [[:too-short [] "A"]
+                                   [:too-long [] (apply str (repeat (inc max-length) "a"))]
+                                   [:invalid [] "Team 7"]
+                                   [:invalid [] "Chillies!"]
+                                   [:duplicate ["Chillies"] "chillies"]
+                                   [:too-many full-teams "Peppers"]]]
+        (let [db (add-team teams input)]
+          (is (= error (get-in db [:ui :team-error])) (str error " " input))
+          (testing "teams and input stay"
+            (is (= teams (get-in db [:room :teams])))
+            (is (= input (get-in db [:ui :team-input])))))))))
+
+(deftest remove-team-test
+  (is (= ["A" "C"] (get-in (dispatched (assoc-in db/default-db [:room :teams] ["A" "B" "C"])
+                                       [::room-events/remove-team 1])
+                           [:room :teams]))))
+
+;; ==== CUSTOM COMBOS ====
+(defn- add-combo
+  "app-db after typing `input` and adding it to a room with `custom-combos`."
+  [custom-combos input]
+  (-> db/default-db
+      (assoc-in [:room :custom-combos] custom-combos)
+      (dispatched [::room-events/set-combo-input input])
+      (dispatched [::room-events/add-custom-combo])))
+
+(deftest add-custom-combo-test
+  (testing "valid syntagma is added and input is cleared"
+    (let [db (add-combo ["a b"] "red chilli")]
+      (is (= ["a b" "red chilli"] (get-in db [:room :custom-combos])))
+      (is (= "" (get-in db [:ui :combo-input])))))
+  (testing "syntagma is cleaned up"
+    (is (= ["red chilli"] (get-in (add-combo [] "  Red   CHILLI ") [:room :custom-combos]))))
+  (testing "hyphen and apostrophe are allowed, ’ becomes '"
+    (is (= ["well-known chilli"]
+           (get-in (add-combo [] "Well-known chilli") [:room :custom-combos])))
+    (is (= ["l'eau froide"]
+           (get-in (add-combo [] "L’eau Froide") [:room :custom-combos]))))
+  (testing "errors"
+    (let [max-combos (get-in limits [:combo-amount :max])
+          full-custom-combos (mapv #(str "combo " %) (range max-combos))]
+      (doseq [[error custom-combos input] [[:invalid [] "chilli"]
+                                           [:invalid [] "very red chilli"]
+                                           [:invalid [] "red chilli2"]
+                                           [:invalid [] "red -chilli"]
+                                           [:duplicate ["red chilli"] "Red Chilli"]
+                                           [:too-many full-custom-combos "new combo"]]]
+        (let [db (add-combo custom-combos input)]
+          (is (= error (get-in db [:ui :combo-error])) (str error " " input))
+          (is (= custom-combos (get-in db [:room :custom-combos]))))))))
+
+(deftest remove-custom-combo-test
+  (is (= ["a b" "e f"] (get-in (dispatched (assoc-in db/default-db [:room :custom-combos] ["a b" "c d" "e f"])
+                                           [::room-events/remove-custom-combo 1])
+                               [:room :custom-combos]))))
+
+;; ==== FETCHED COMBOS ====
+(deftest create-room-test
+  (let [db (dispatched db/default-db [::room-events/create-room])]
+    (is (= :room (:active-panel db)))
+    (testing "fetching syntagmas"
+      (is (= [[:dispatch [::room-events/fetch-combos]]] @effects)))))
+
+(deftest fetch-combos-test
+  (let [db (dispatched (assoc-in (room-db [] [] :failed) [:room :combos] ["old syntagma"])
+                       [::room-events/fetch-combos])
+        [[fx-id request]] @effects]
+    (testing "old syntagmas are dropped while loading"
+      (is (= :loading (get-in db [:room :combo-status])))
+      (is (= [] (get-in db [:room :combos]))))
+    (testing "requests the amount and language from the settings"
+      (is (= :http-xhrio fx-id))
+      (is (= {:method :get
+              :uri "/api/combos"
+              :params {:language "en_us" :amount 5}
+              :on-success [::room-events/combos-loaded]
+              :on-failure [::room-events/combos-failed]}
+             (select-keys request [:method :uri :params :on-success :on-failure]))))))
+
+(deftest combos-response-test
+  (testing "combos-loaded"
+    (let [db (dispatched (room-db [] [] :loading) [::room-events/combos-loaded {:combos ["x y" "z w"]}])]
+      (is (= ["x y" "z w"] (get-in db [:room :combos])))
+      (is (= :loaded (get-in db [:room :combo-status])))))
+  (testing "combos-failed"
+    (is (= :failed (get-in (dispatched (room-db [] [] :loading) [::room-events/combos-failed {:status 0}])
+                           [:room :combo-status])))))
+
+;; ==== START GAME ====
+(deftest start-game-test
+  (testing "enough teams and syntagmas"
+    (let [db (dispatched (room-db ["A" "B"] [] :loaded) [::room-events/start-game])]
+      (is (= :game (:active-panel db)))
+      (is (= ["A" "B"] (map :name (get-in db [:game :teams]))))
+      (is (= (set combos) (set (get-in db [:game :combos]))))))
+  (testing "fetch failed but there is enough custom syntagmas"
+    (let [db (dispatched (room-db ["A" "B"] ["k l" "m n" "o p" "q r" "s t"] :failed)
+                         [::room-events/start-game])]
+      (is (= :game (:active-panel db)))))
+  (testing "db doesn't change when starting with invalid state"
+    (doseq [db [(room-db ["A"] [] :loaded)
+                (room-db ["A" "B"] ["a b"] :failed)
+                (room-db ["A" "B"] [] :loading)]]
+      (is (= db (dispatched db [::room-events/start-game]))))))
+
+;; ==== GAME ====
+(defn- game-db
+  "app-db with a new game (60 s turns) in its first round intro."
+  []
+  (assoc db/default-db
+         :active-panel :game
+         :game (game/new-game {:turn-duration 60} ["A" "B"] combos)))
+
+(deftest action-now-test
+  (testing "action gets time from ::now cofx"
+    (is (= (+ now 60000)
+           (get-in (dispatched (game-db) [::game-events/action {:type :ready}])
+                   [:game :turn-ends-at])))))
+
+(deftest action-timer-test
+  (let [[db ready-fx] (effects-of (game-db) [::game-events/action {:type :ready}])
+        [db correct-fx] (effects-of db [::game-events/action {:type :correct}])
+        [db tick-fx] (effects-of (assoc-in db [:game :turn-ends-at] now)
+                                 [::game-events/action {:type :tick}])]
+    (testing "pressing 'ready' starts the timer and sends no stats"
+      (is (= [[::fx/start-interval {:id    :turn-timer
+                                    :event [::game-events/action {:type :tick}]
+                                    :ms    1000}]]
+             ready-fx)))
+    (testing "action during turn leaves timer alone"
+      (is (= [] correct-fx)))
+    (testing "time running out stops the timer"
+      (is (= :next-team (get-in db [:game :phase])))
+      (is (= [[::fx/stop-interval :turn-timer]] tick-fx)))))
+
+(deftest action-wrong-phase-test
+  (testing "wrong-phase action does nothing"
+    (let [db (game-db)]
+      (is (= db (dispatched db [::game-events/action {:type :correct}])))
+      (is (= [] @effects)))))
+
+(deftest leave-game-test
+  (let [db (dispatched (assoc (room-db ["A" "B"] ["k l"] :loaded)
+                              :active-panel :game
+                              :game (game/new-game {:turn-duration 60} ["A" "B"] combos))
+                       [::game-events/leave-game])]
+    (is (nil? (:game db)))
+    (is (= :menu (:active-panel db)))
+    (testing "room reset, only teams stay"
+      (is (= (assoc (:room db/default-db) :teams ["A" "B"]) (:room db))))))
+
+(defn- last-guess-db
+  "app-db has one syntagma left in last round's turn."
+  []
+  (update (game-db) :game assoc
+          :phase :turn
+          :round (dec (count rounds))
+          :remaining ["a b"]
+          :turn-ends-at (+ now 60000)
+          :shown-at now))
+
+(deftest action-sends-stats-test
+  (testing "last correct guess ends the game and posts the stats"
+    (let [db (dispatched (last-guess-db) [::game-events/action {:type :correct}])
+          [_ request] (some #(when (= :http-xhrio (first %)) %) @effects)]
+      (is (= :game-over (get-in db [:game :phase])))
+      (is (= :post (:method request)))
+      (is (= "/api/combo-stats" (:uri request)))
+      (is (= (game/stats-request (:game db) "en_us") (:params request))))))

@@ -16,7 +16,7 @@
  :builds {:app {:target     :browser
                 :output-dir "resources/public/js/compiled"
                 :asset-path "/js/compiled"
-                :modules    {:app {:init-fn chilli-sintagma.core/init}}
+                :modules    {:app {:init-fn chili-sintagma.core/init}}
                 :devtools   {:loader-mode :script
                              :watch-dir   "resources/public"
                              :preloads   [day8.re-frame-10x.preload]}

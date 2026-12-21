@@ -35,7 +35,7 @@ FROM eclipse-temurin:25-jre AS runner
 
 RUN useradd --system --no-create-home app
 WORKDIR /app
-COPY --from=builder /app/target/uberjar/chilli-sintagma.jar app.jar
+COPY --from=builder /app/target/uberjar/chili-sintagma.jar app.jar
 USER app
 
 # Listen on all interfaces inside the container

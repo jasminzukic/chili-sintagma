@@ -17,7 +17,7 @@ CREATE TABLE nouns (
   features   jsonb  NOT NULL DEFAULT '{}',
   categories text[] NOT NULL DEFAULT '{basic}',
   UNIQUE (language, word, features),
-  -- Same rule as chilli-sintagma.combo-format (one word): keep them in sync.
+  -- Same rule as chili-sintagma.combo-format (one word): keep them in sync.
   CONSTRAINT nouns_word_format CHECK (
     word ~ '^[[:alpha:]]+([''-][[:alpha:]]+)*$'
     AND word = lower(word)
@@ -41,7 +41,7 @@ CREATE TABLE adjective_forms (
   requires     jsonb  NOT NULL DEFAULT '{}',  -- {"gender": "f", "number": "sg"}
   position     text   NOT NULL CHECK (position IN ('before', 'after')),
   UNIQUE (adjective_id, word, requires),
-  -- Same rule as chilli-sintagma.combo-format (one word): keep them in sync.
+  -- Same rule as chili-sintagma.combo-format (one word): keep them in sync.
   CONSTRAINT adjective_forms_word_format CHECK (
     word ~ '^[[:alpha:]]+([''-][[:alpha:]]+)*$'
     AND word = lower(word)

@@ -1,6 +1,6 @@
-(defproject chilli-sintagma "0.0.1"
+(defproject chili-sintagma "0.0.1"
   :description "Party game for smart people"
-  :url "https://github.com/jasminzukic/chilli-sintagma"
+  :url "https://github.com/jasminzukic/chili-sintagma"
   :license {:name "AGPL-3.0-or-later"
             :url "https://www.gnu.org/licenses/agpl-3.0.en.html"}
   :dependencies [;; basic
@@ -20,9 +20,9 @@
   :source-paths ["src/clj" "src/cljc"]
   :test-paths ["test/clj"]
   :target-path "target/%s"
-  :main chilli-sintagma.core
-  :repl-options {:init-ns chilli-sintagma.core}
+  :main chili-sintagma.core
+  :repl-options {:init-ns chili-sintagma.core}
   :profiles {:dev [:profiles/dev]
-             :uberjar {:aot          [chilli-sintagma.core]
+             :uberjar {:aot          [chili-sintagma.core]
                        :jvm-opts     ["-Dclojure.compiler.direct-linking=true"]
-                       :uberjar-name "chilli-sintagma.jar"}})
+                       :uberjar-name "chili-sintagma.jar"}})

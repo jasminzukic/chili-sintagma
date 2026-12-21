@@ -22,6 +22,7 @@ RUN npm ci
 COPY shadow-cljs.edn ./
 RUN npx shadow-cljs classpath > /dev/null
 COPY project.clj ./
+COPY src/cljc/chili_sintagma/version.cljc src/cljc/chili_sintagma/
 RUN lein deps
 
 # release JS before uberjar

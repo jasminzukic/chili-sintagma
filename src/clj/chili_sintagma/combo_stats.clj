@@ -1,8 +1,7 @@
 (ns chili-sintagma.combo-stats
-  (:require [clojure.string :as str]
-            [next.jdbc :as jdbc]
+  (:require [next.jdbc :as jdbc]
             [chili-sintagma.combos :as combos]
-            [chili-sintagma.combo-format :as combo-format]
+            [chili-sintagma.combo-format :as combo-format :refer [words]]
             [chili-sintagma.limits :refer [limits]]
             [chili-sintagma.rounds :refer [rounds]]))
 
@@ -54,7 +53,7 @@
           stats))
 
 (defn- ->row [{:keys [combo round ms skips]}]
-  (let [[first-word second-word] (str/split combo #" ")]
+  (let [[first-word second-word] (words combo)]
     {:first-word first-word
      :second-word second-word
      :round-type round

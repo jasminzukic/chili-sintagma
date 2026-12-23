@@ -1,7 +1,9 @@
 (ns chili-sintagma.handler
   (:require [muuntaja.middleware :as muuntaja]
             [reitit.ring :as ring]
+            [ring.middleware.not-modified :as not-modified]
             [ring.middleware.params :as params]
+            [ring.util.response :as response]
             [chili-sintagma.api.combos :as combos-api]
             [chili-sintagma.api.combo-stats :as combo-stats-api]
             [chili-sintagma.body-limit :as body-limit]
@@ -18,9 +20,21 @@
    ["/combos" {:get #'combos-api/get-combos}]
    ["/combo-stats" {:post #'combo-stats-api/post-combo-stats}]])
 
+(defn- wrap-no-cache
+  "Makes browser check the server for changes before using cached copy"
+  [handler]
+  (fn [request]
+    (some-> (handler request)
+            (response/header "Cache-Control" "no-cache"))))
+
+(def ^:private static-handler
+  (-> (ring/create-resource-handler {:path "/" :root "public"})
+      wrap-no-cache
+      not-modified/wrap-not-modified))
+
 (def app
   (ring/ring-handler
    (ring/router api-routes)
    (ring/routes
-    (ring/create-resource-handler {:path "/" :root "public"})
+    static-handler
     (ring/create-default-handler))))

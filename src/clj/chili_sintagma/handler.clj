@@ -6,6 +6,7 @@
             [ring.util.response :as response]
             [chili-sintagma.api.combos :as combos-api]
             [chili-sintagma.api.combo-stats :as combo-stats-api]
+            [chili-sintagma.api.version :as version-api]
             [chili-sintagma.body-limit :as body-limit]
             [chili-sintagma.rate-limit :as rate-limit]
             [chili-sintagma.real-ip :as real-ip]))
@@ -18,7 +19,8 @@
                         muuntaja/wrap-exception
                         muuntaja/wrap-format]}
    ["/combos" {:get #'combos-api/get-combos}]
-   ["/combo-stats" {:post #'combo-stats-api/post-combo-stats}]])
+   ["/combo-stats" {:post #'combo-stats-api/post-combo-stats}]
+   ["/version" {:get #'version-api/get-version}]])
 
 (defn- wrap-no-cache
   "Makes browser check the server for changes before using cached copy"

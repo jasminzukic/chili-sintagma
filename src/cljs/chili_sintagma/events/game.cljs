@@ -4,7 +4,8 @@
             [day8.re-frame.http-fx]
             [chili-sintagma.db :as db]
             [chili-sintagma.fx :as fx]
-            [chili-sintagma.game :as game]))
+            [chili-sintagma.game :as game]
+            [chili-sintagma.events.core :as events]))
 
 (def ^:private turn-timer
   {:id :turn-timer
@@ -51,4 +52,5 @@
                :game nil
                :active-panel :menu
                :room (assoc (:room db/default-db)
-                            :teams (get-in db [:room :teams])))}))
+                            :teams (get-in db [:room :teams])))
+    :dispatch [::events/check-version]}))

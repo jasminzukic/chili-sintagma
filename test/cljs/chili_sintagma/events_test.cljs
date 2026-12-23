@@ -58,7 +58,35 @@
 
 ;; ==== CORE ====
 (deftest set-active-panel-test
-  (is (= :room (:active-panel (dispatched db/default-db [::events/set-active-panel :room])))))
+  (is (= :room (:active-panel (dispatched db/default-db [::events/set-active-panel :room]))))
+  (testing "no version check outside menu panel"
+    (is (= [] @effects)))
+  (testing "returning to menu panel checks version"
+    (let [[db fx] (effects-of (assoc db/default-db :active-panel :new-game)
+                              [::events/set-active-panel :menu])]
+      (is (= :menu (:active-panel db)))
+      (is (= [[:dispatch [::events/check-version]]] fx)))))
+
+(deftest check-version-test
+  (testing "fetch version from server in menu panel"
+    (let [[_ [[fx-id request]]] (effects-of db/default-db [::events/check-version])]
+      (is (= :http-xhrio fx-id))
+      (is (= {:method      :get
+              :uri         "/api/version"
+              :on-success [::events/version-loaded]
+              :on-failure [::events/version-failed]}
+             (select-keys request [:method :uri :on-success :on-failure])))))
+  (testing "no version check on other panels"
+    (doseq [panel [:new-game :room :game]]
+      (is (= [] (second (effects-of (assoc db/default-db :active-panel panel)
+                                    [::events/check-version])))))))
+
+(deftest version-response-test
+  (is (= "9.9.9" (:server-version (dispatched db/default-db
+                                           [::events/version-loaded {:version "9.9.9"}]))))
+  (testing "failed check keeps old version"
+    (let [db (assoc db/default-db :server-version "9.9.9")]
+      (is (= db (dispatched db [::events/version-failed {:status 0}]))))))
 
 ;; ==== NEW GAME ====
 (deftest set-settings-field-test
@@ -248,7 +276,9 @@
     (is (nil? (:game db)))
     (is (= :menu (:active-panel db)))
     (testing "room reset, only teams stay"
-      (is (= (assoc (:room db/default-db) :teams ["A" "B"]) (:room db))))))
+      (is (= (assoc (:room db/default-db) :teams ["A" "B"]) (:room db))))
+    (testing "check for new version"
+      (is (= [[:dispatch [::events/check-version]]] @effects)))))
 
 (defn- last-guess-db
   "app-db has one syntagma left in last round's turn."

@@ -2,6 +2,7 @@
 
 (def default-db
   {:active-panel :menu
+   :server-version nil
    :ui {:combo-input ""
         :combo-error nil
         :team-input ""

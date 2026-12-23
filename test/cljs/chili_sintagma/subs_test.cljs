@@ -5,9 +5,11 @@
             [chili-sintagma.db :as db]
             [chili-sintagma.game :as game]
             [chili-sintagma.helpers :as h :refer [combos room-db]]
+            [chili-sintagma.subs.core :as subs]
             [chili-sintagma.subs.new-game :as new-game-subs]
             [chili-sintagma.subs.room :as room-subs]
-            [chili-sintagma.subs.game :as game-subs]))
+            [chili-sintagma.subs.game :as game-subs]
+            [chili-sintagma.version :refer [version]]))
 
 ;; in browser console, re-frame warns on every subscribe outside of a component
 ;; turn it off during tests
@@ -18,6 +20,15 @@
   [db query]
   (reset! app-db db)
   @(rf/subscribe query))
+
+;; ==== CORE ====
+(deftest different-version-test
+  (testing "not checked yet"
+    (is (false? (sub db/default-db [::subs/different-version?]))))
+  (testing "same version"
+    (is (false? (sub (assoc db/default-db :server-version version) [::subs/different-version?]))))
+  (testing "server has different version"
+    (is (true? (sub (assoc db/default-db :server-version "9.9.9") [::subs/different-version?])))))
 
 ;; ==== NEW GAME ====
 (deftest settings-valid-test

@@ -214,6 +214,18 @@ h1, h2, h3,
     gap: 8px;
 }
 
+.new-version {
+    margin: 0 0 24px;
+    padding: 12px 16px;
+    background: var(--surface-muted);
+    border-radius: var(--radius-md);
+    text-align: left;
+}
+
+.new-version p {
+    margin: 0;
+}
+
 .input-button-row {
     display: flex;
     gap: 8px;

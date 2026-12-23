@@ -3,7 +3,8 @@
             [re-frame.core :as rf]
             [day8.re-frame.http-fx]
             [chili-sintagma.config :as config]
-            [chili-sintagma.db :as db]))
+            [chili-sintagma.db :as db]
+            [chili-sintagma.fx :as fx]))
 
 (rf/reg-event-db
  ::initialize-db
@@ -31,6 +32,8 @@
 (rf/reg-event-fx
  ::version-failed
  (fn [_ _] {}))
+
+(rf/reg-event-fx ::reload-page (fn [_ _] {:fx [[::fx/reload-page]]}))
 
 (rf/reg-event-fx
  ::set-active-panel

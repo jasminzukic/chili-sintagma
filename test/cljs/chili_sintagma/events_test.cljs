@@ -30,7 +30,7 @@
   []
   (reset! restore-handlers (rf/make-restore-fn))
   (reset! effects [])
-  (doseq [fx-id [:http-xhrio :dispatch ::fx/start-interval ::fx/stop-interval]]
+  (doseq [fx-id [:http-xhrio :dispatch ::fx/start-interval ::fx/stop-interval ::fx/reload-page]]
     (rf/reg-fx fx-id (fn [value] (swap! effects conj [fx-id value]))))
   (rf/reg-cofx ::fx/now #(assoc % :now now)))
 
@@ -87,6 +87,9 @@
   (testing "failed check keeps old version"
     (let [db (assoc db/default-db :server-version "9.9.9")]
       (is (= db (dispatched db [::events/version-failed {:status 0}]))))))
+
+(deftest reload-page-test
+  (is (= [[::fx/reload-page nil]] (second (effects-of db/default-db [::events/reload-page])))))
 
 ;; ==== NEW GAME ====
 (deftest set-settings-field-test

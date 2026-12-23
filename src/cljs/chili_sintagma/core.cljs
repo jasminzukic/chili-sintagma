@@ -13,4 +13,8 @@
 
 (defn init []
   (rf/dispatch-sync [::events/initialize-db])
+  ;; phone waking up, or tab switching
+  (.addEventListener js/document "visibilitychange"
+                     #(when-not (.-hidden js/document)
+                        (rf/dispatch [::events/check-version])))
   (mount-root))

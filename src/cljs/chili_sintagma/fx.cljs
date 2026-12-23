@@ -21,3 +21,5 @@
    (swap! intervals assoc id (js/setInterval #(rf/dispatch event) ms))))
 
 (rf/reg-fx ::stop-interval stop-interval!)
+
+(rf/reg-fx ::reload-page (fn [_] (.reload js/location)))

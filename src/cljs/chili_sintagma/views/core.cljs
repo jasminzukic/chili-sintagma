@@ -17,10 +17,19 @@
    [:a {:href source-url :target "_blank" :rel "noopener noreferrer"}
     "Source code"]])
 
+(defn- new-version-message []
+  (when @(rf/subscribe [::subs/different-version?])
+    [:div.status-row.new-version {:role "status"}
+     [:p "A new version is available"]
+     [:button.menu-btn.menu-btn--secondary.menu-btn--small
+      {:on-click #(rf/dispatch [::events/reload-page])}
+      "Reload"]]))
+
 (defn menu-panel []
   [:div.page.page--with-footer
    [components/title]
    [:p.subtitle "Party game for smart people"]
+   [new-version-message]
    [:nav.menu
     [:button.menu-btn.menu-btn--primary
      {:on-click #(rf/dispatch [::events/set-active-panel :new-game])}

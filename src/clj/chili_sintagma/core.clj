@@ -1,8 +1,10 @@
 (ns chili-sintagma.core
   (:require [environ.core :refer [env]]
             [ring.adapter.jetty :as jetty]
+            [taoensso.telemere :as t]
             [chili-sintagma.db :as db]
-            [chili-sintagma.handler :as handler])
+            [chili-sintagma.handler :as handler]
+            [chili-sintagma.version :refer [version]])
   (:import [org.eclipse.jetty.server Server])
   (:gen-class))
 
@@ -22,20 +24,18 @@
   ([{:keys [port host]}]
    (when-not @server
      (db/start!)
-     (println "Starting server...")
      (reset! server (jetty/run-jetty #'handler/app {:port port :host host :join? false}))
-     (println "Server started!"))
+     (t/log! {:level :info :id ::server-started :data {:version version :host host :port port}}))
    @server))
 
 (defn stop!
   "Stops Jetty, then closes DB pool."
   []
-  (println "Stopping server...")
   (when-let [^Server s @server]
     (.stop s)
     (reset! server nil))
   (db/stop!)
-  (println "Server stopped!"))
+  (t/log! {:level :info :id ::server-stopped}))
 
 (defn -main [& _args]
   (.addShutdownHook (Runtime/getRuntime) (Thread. ^Runnable stop!))

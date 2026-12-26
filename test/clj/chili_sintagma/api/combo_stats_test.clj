@@ -1,6 +1,8 @@
 (ns chili-sintagma.api.combo-stats-test
   (:require [clojure.test :refer [deftest is testing use-fixtures]]
             [muuntaja.core :as m]
+            [taoensso.telemere :as t]
+            [chili-sintagma.api.combo-stats :as combo-stats-api]
             [chili-sintagma.bans :as bans]
             [chili-sintagma.body-limit :as body-limit]
             [chili-sintagma.combo-stats :as combo-stats]
@@ -54,6 +56,25 @@
     (testing "malformed JSON gets 400 without a ban"
       (is (= 400 (:status (post-raw "5.5.5.5" "{not json"))))
       (is (= 204 (:status (post "5.5.5.5" valid-body)))))))
+
+(defn- logged
+  "Posts body and returns [id level data] for each logged event handler"
+  [body]
+  (->> (:signals (t/with-signals (post "9.9.9.9" body)))
+       (filter #(= "chili-sintagma.api.combo-stats" (:ns %)))
+       (map (juxt :id :level :data))))
+
+(deftest log-rejected-stats-test
+  (with-redefs [combo-stats/add-stats! (fn [& _])]
+    (testing "valid stats = no logs"
+      (is (empty? (logged valid-body))))
+    (testing "implausible stats are logged with only the reason"
+      (is (= [[::combo-stats-api/implausible-stats :warn {:reason :unknown-language}]]
+             (logged (assoc valid-body :language "xx")))))
+    (testing "bans are logged once with only the reason"
+      (is (= [[::combo-stats-api/banned :warn {:reason :malformed-row}]]
+             (logged (assoc-in valid-body [:stats 0 :ms] -1))))
+      (is (empty? (logged valid-body)) "requests while banned are not logged"))))
 
 (deftest body-limit-test
   (with-redefs [combo-stats/add-stats! (fn [& _])]

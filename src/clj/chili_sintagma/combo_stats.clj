@@ -24,33 +24,33 @@
               (count? ms)
               (count? skips)))))
 
-(defn- valid-request?
-  "Checks that no build of the frontend can fail."
-  [{:keys [language stats]}]
-  (and (string? language)
-       (vector? stats)
-       (seq stats) ;; not empty
-       (every? valid-row? stats)
-       (apply distinct? (map (juxt :combo :round) stats))
-       (->> (group-by :combo stats)
-            vals
-            (map #(set (map :round %)))
-            (apply =))))
+(defn- same-rounds? [stats]
+  (->> (group-by :combo stats)
+       vals
+       (map #(set (map :round %)))
+       (apply =)))
 
-(defn- known-to-this-build?
-  "These are checks whose answer can change between deploys: an older or newer
+(defn- invalid-reason
+  "First failed check no build of frontend can fail, or nil"
+  [{:keys [language stats]}]
+  (cond
+    (not (string? language))                                 :malformed-language
+    (not (and (vector? stats) (seq stats)))                  :missing-stats
+    (not-every? valid-row? stats)                            :malformed-row
+    (not (apply distinct? (map (juxt :combo :round) stats))) :duplicate-row
+    (not (same-rounds? stats))                               :mismatched-rounds))
+
+(defn- implausible-reason
+  "First reason whose answer can change between deploys, or nil: an older or newer
   frontend may know other languages, rounds, word rules or limits."
   [{:keys [language stats]}]
-  (and (contains? combos/languages language)
-       (every? #(contains? round-types (:round %)) stats)
-       (every? #(combo-format/valid? (:combo %)) stats)
-       (<= (count (distinct (map :combo stats))) max-combos)))
-
-(defn- plausible? [stats]
-  (every? (fn [{:keys [ms skips]}]
-            (and (<= ms max-ms-per-round)
-                 (<= skips max-skips-per-round)))
-          stats))
+  (cond
+    (not (contains? combos/languages language))            :unknown-language
+    (not-every? #(contains? round-types (:round %)) stats) :unknown-round
+    (not-every? #(combo-format/valid? (:combo %)) stats)   :malformed-combo
+    (< max-combos (count (distinct (map :combo stats))))   :too-many-combos
+    (some #(< max-ms-per-round (:ms %)) stats)             :too-much-time
+    (some #(< max-skips-per-round (:skips %)) stats)       :too-many-skips))
 
 (defn- ->row [{:keys [combo round ms skips]}]
   (let [[first-word second-word] (words combo)]
@@ -63,6 +63,7 @@
 (defn check-request
   "Checks POST /api/combo-stats body.
   Returns a map with either successfully marshalled data or with an error
+  and the `:reason` for it (only info on which check failed).
   One error (`:invalid`) means someone is trying to tamper with the backend
   Other error (`:implausible`) also probably means someone is trying to
   give a fake request but this time the game state is possible to achieve
@@ -70,12 +71,12 @@
   frontend version which has different limits and rules.
   `:invalid` should be handled more harshly than `:implausible`. (banning vs dropping package)"
   [body]
-  (cond
-    (not (valid-request? body))       {:error :invalid}
-    (not (known-to-this-build? body)) {:error :implausible}
-    (not (plausible? (:stats body)))  {:error :implausible}
-    :else {:language (:language body)
-           :rows (mapv ->row (:stats body))}))
+  (if-let [reason (invalid-reason body)]
+    {:error :invalid :reason reason}
+    (if-let [reason (implausible-reason body)]
+      {:error :implausible :reason reason}
+      {:language (:language body)
+       :rows (mapv ->row (:stats body))})))
 
 (def ^:private upsert-sql
   "INSERT INTO combo_stats

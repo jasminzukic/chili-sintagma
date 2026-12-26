@@ -82,42 +82,38 @@
     (doseq [combo ["asdf qwer" "well-known dog" "l'eau froide"]]
       (is (:rows (combo-stats/check-request (with-combo valid-body combo))) combo)))
   (testing "shape failures are :invalid"
-    (doseq [[desc body]
-            {"body not a map"        [1 2]
-             "no stats"              (assoc valid-body :stats [])
-             "stats is not vector"   (assoc valid-body :stats "red dog")
-             "row is not a map"      (assoc-in valid-body [:stats 0] "red dog")
-             "language not a string" (assoc valid-body :language 42)
-             "combo not a string"    {:language "en_us"
-                                      :stats [{:combo 42 :round "verbal" :ms 1000 :skips 0}]}
-             "round not a string"    {:language "en_us"
-                                      :stats [{:combo "red dog" :round 1 :ms 1000 :skips 0}]}
-             "negative ms"           (assoc-in valid-body [:stats 0 :ms] -1)
-             "fractional ms"         (assoc-in valid-body [:stats 0 :ms] 1.5)
-             "skips as a string"     (assoc-in valid-body [:stats 0 :skips] "1")
-             "duplicate combo/round" (update valid-body :stats conj (first (:stats valid-body)))
-             "combos with different rounds" (update valid-body :stats pop)}]
-      (is (= {:error :invalid} (combo-stats/check-request body)) desc)))
+    (doseq [[reason bodies]
+            {:malformed-language [[1 2]
+                                  (assoc valid-body :language 42)]
+             :missing-stats      [(assoc valid-body :stats [])
+                                  (assoc valid-body :stats "red dog")]
+             :malformed-row      [(assoc-in valid-body [:stats 0] "red dog")
+                                  (assoc-in valid-body [:stats 0 :combo] 42)
+                                  (assoc-in valid-body [:stats 0 :round] 1)
+                                  (assoc-in valid-body [:stats 0 :ms] -1)
+                                  (assoc-in valid-body [:stats 0 :ms] 1.5)
+                                  (assoc-in valid-body [:stats 0 :skips] "1")]
+             :duplicate-row      [(update valid-body :stats conj (first (:stats valid-body)))]
+             :mismatched-rounds  [(update valid-body :stats pop)]}
+            body bodies]
+      (is (= {:error :invalid :reason reason} (combo-stats/check-request body)) (pr-str body))))
   (testing "caps are inclusive"
     (is (:rows (combo-stats/check-request
                 (update-in valid-body [:stats 0] assoc
                            :ms combo-stats/max-ms-per-round
                            :skips combo-stats/max-skips-per-round)))))
   (testing "checks that depend on the deploy are :implausible, not :invalid"
-    (doseq [[desc body]
-            {"unknown language" (assoc valid-body :language "xx")
-             "unknown round"    {:language "en_us"
-                                 :stats [{:combo "red dog" :round "dancing" :ms 1000 :skips 0}]}
-             "three words"      (with-combo valid-body "red hot dog")
-             "upper case"       (with-combo valid-body "Red dog")
-             "digits"           (with-combo valid-body "red d0g")
-             "too many combos"  (body-with-combos
-                                 (inc (get-in limits [:combo-amount :max])))}]
-      (is (= {:error :implausible} (combo-stats/check-request body)) desc)))
-  (testing "exceeding a cap is :implausible"
-    (is (= {:error :implausible}
-           (combo-stats/check-request
-            (assoc-in valid-body [:stats 0 :ms] (inc combo-stats/max-ms-per-round)))))
-    (is (= {:error :implausible}
-           (combo-stats/check-request
-            (assoc-in valid-body [:stats 0 :skips] (inc combo-stats/max-skips-per-round)))))))
+    (doseq [[reason bodies]
+            {:unknown-language [(assoc valid-body :language "xx")]
+             :unknown-round    [{:language "en_us"
+                                 :stats [{:combo "red dog" :round "dancing" :ms 1000 :skips 0}]}]
+             :malformed-combo  [(with-combo valid-body "red hot dog")
+                                (with-combo valid-body "Red dog")
+                                (with-combo valid-body "red d0g")]
+             :too-many-combos  [(body-with-combos (inc (get-in limits [:combo-amount :max])))]
+             :too-much-time    [(assoc-in valid-body [:stats 0 :ms]
+                                          (inc combo-stats/max-ms-per-round))]
+             :too-many-skips   [(assoc-in valid-body [:stats 0 :skips]
+                                          (inc combo-stats/max-skips-per-round))]}
+            body bodies]
+      (is (= {:error :implausible :reason reason} (combo-stats/check-request body)) (pr-str body)))))

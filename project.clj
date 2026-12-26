@@ -18,7 +18,10 @@
                  [ring/ring-core "1.15.6"]
                  [ring/ring-jetty-adapter "1.15.6"]
                  [metosin/reitit-ring "0.11.0"]
-                 [metosin/muuntaja "0.6.12"]]
+                 [metosin/muuntaja "0.6.12"]
+                 ;; logging
+                 [com.taoensso/telemere "1.4.0"]
+                 [com.taoensso/telemere-slf4j "1.4.0"]]
   :plugins [[lein-environ "1.2.0"]]
   :source-paths ["src/clj" "src/cljc"]
   :test-paths ["test/clj"]

@@ -29,6 +29,8 @@
   :main chili-sintagma.core
   :repl-options {:init-ns chili-sintagma.core}
   :profiles {:dev [:profiles/dev]
+             :test {:injections [(require 'taoensso.telemere)  ;; min :warn = no info logs
+                                 (taoensso.telemere/set-min-level! :slf4j :warn)]}
              :uberjar {:aot          [chili-sintagma.core]
                        :jvm-opts     ["-Dclojure.compiler.direct-linking=true"]
                        :uberjar-name "chili-sintagma.jar"}})

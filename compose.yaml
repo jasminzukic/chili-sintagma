@@ -1,6 +1,12 @@
+x-logging: &logging
+  driver: journald
+  options:
+    tag: "{{.Name}}"
+
 services:
   db:
     image: postgres:18
+    logging: *logging
     restart: unless-stopped
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
@@ -19,6 +25,7 @@ services:
   app:
     build: .
     image: chili-sintagma
+    logging: *logging
     restart: unless-stopped
     # (MaxRAMPercentage=75 in the Dockerfile)
     mem_limit: 1g

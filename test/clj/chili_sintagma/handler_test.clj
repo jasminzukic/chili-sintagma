@@ -31,3 +31,17 @@
 
 (deftest unknown-path-test
   (is (= 404 (:status (get-file "/wololo.js")))))
+
+(deftest fonts-self-hosted-test
+  (let [html  (slurp (:body (get-file "/index.html")))
+        css   (slurp (:body (get-file "/style.css")))
+        fonts (map second (re-seq #"url\(\"(/fonts/[^\"]+)\"\)" css))]
+    (testing "nothing is loaded from google"
+      (is (not (re-find #"googleapis|gstatic" (str html css)))))
+    (testing "every font is served"
+      (is (seq fonts))
+      (doseq [uri fonts]
+        (testing uri
+          (let [response (get-file uri)]
+            (is (= 200 (:status response)))
+            (is (= "font/woff2" (response/get-header response "Content-Type")))))))))

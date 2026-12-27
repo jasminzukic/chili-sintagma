@@ -50,7 +50,7 @@
     --text-faint: #766b65;
     --border: #ddd3cc;
     --font-logo: Pacifico, cursive;
-    --font-display: Fredoka, sans-serif;
+    --font-display: "Sour Gummy", sans-serif;
     --font-body: Nunito, system-ui, sans-serif;
     --radius-sm: 6px;
     --radius-md: 12px;
@@ -103,15 +103,19 @@ button, input, select {
     font: inherit;
 }
 
-h1, h2, h3,
 .menu-btn,
-.panel-label,
+.round-number,
 .round-name,
 .next-team,
-.scoreboard, 
-.turn-timer,
 .turn-combo {
     font-family: var(--font-display);
+}
+
+.menu-btn,
+.round-name,
+.next-team,
+.turn-combo {
+    letter-spacing: 0.03em;
 }
 
 :focus-visible {
@@ -389,6 +393,7 @@ h1, h2, h3,
 }
 
 .round-number {
+    font-weight: 800;
     margin: 0 0 4px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -396,6 +401,7 @@ h1, h2, h3,
 }
 
 .round-name {
+    font-weight: 800;
     margin: 0 0 8px;
     font-size: 1.2rem;
 }
@@ -405,8 +411,8 @@ h1, h2, h3,
 }
 
 .next-team {
+    font-weight: 800;
     font-size: 1.4rem;
-    font-weight: 600;
     margin: 6px 0 0;
     color: var(--chili);
 }
@@ -440,8 +446,9 @@ h1, h2, h3,
 }
 
 .turn-combo {
-    font-size: clamp(1.6rem, 8vw, 2.4rem);
-    font-weight: 700;
+    font-size: clamp(1.7rem, 8.5vw, 2.55rem);
+    font-weight: 800;
+    text-transform: uppercase;
     margin: 0;
 }
 
@@ -495,7 +502,6 @@ h1, h2, h3,
     flex: 1;
     min-width: 0;
     overflow-wrap: anywhere;
-    font-family: var(--font-display);
 }
 
 .combo-stats__total {

@@ -67,6 +67,18 @@
       (is (= :menu (:active-panel db)))
       (is (= [[:dispatch [::events/check-version]]] fx)))))
 
+(deftest go-back-test
+  (testing "goes to previous panel"
+    (doseq [[panel target] {:new-game :menu
+                            :room     :new-game}]
+      (is (= [[:dispatch [::events/set-active-panel target]]]
+             (second (effects-of (assoc db/default-db :active-panel panel)
+                                 [::events/go-back]))))))
+  (testing "does nothing during game or in menu"
+    (doseq [panel [:menu :game]]
+      (let [db (assoc db/default-db :active-panel panel)]
+        (is (= [db []] (effects-of db [::events/go-back])))))))
+
 (deftest check-version-test
   (testing "fetch version from server in menu panel"
     (let [[_ [[fx-id request]]] (effects-of db/default-db [::events/check-version])]

@@ -40,3 +40,14 @@
  (fn [{:keys [db]} [_ panel]]
    {:db (assoc db :active-panel panel)
     :fx [(when (= :menu panel) [:dispatch [::check-version]])]}))
+
+(def ^:private back-targets
+  "Where the Back button leads to on each panel"
+  {:new-game :menu
+   :room :new-game})
+
+(rf/reg-event-fx
+ ::go-back
+ (fn [{:keys [db]} _]
+   {:fx [(when-let [target (back-targets (:active-panel db))]
+           [:dispatch [::set-active-panel target]])]}))

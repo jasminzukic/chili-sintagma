@@ -46,5 +46,5 @@
                             :sub   [::new-game-subs/turn-duration]}]]]
    [create-room-button]
    [:button.menu-btn.menu-btn--ghost
-    {:on-click #(rf/dispatch [::events/set-active-panel :menu])}
+    {:on-click #(rf/dispatch [::events/go-back])}
     "Back"]])

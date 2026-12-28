@@ -205,18 +205,25 @@
       (is (= {:method :get
               :uri "/api/combos"
               :params {:language "en_us" :amount 5}
-              :on-success [::room-events/combos-loaded]
-              :on-failure [::room-events/combos-failed]}
+              :on-success [::room-events/combos-loaded 1]
+              :on-failure [::room-events/combos-failed 1]}
              (select-keys request [:method :uri :params :on-success :on-failure]))))))
 
 (deftest combos-response-test
-  (testing "combos-loaded"
-    (let [db (dispatched (room-db [] [] :loading) [::room-events/combos-loaded {:combos ["x y" "z w"]}])]
-      (is (= ["x y" "z w"] (get-in db [:room :combos])))
-      (is (= :loaded (get-in db [:room :combo-status])))))
-  (testing "combos-failed"
-    (is (= :failed (get-in (dispatched (room-db [] [] :loading) [::room-events/combos-failed {:status 0}])
-                           [:room :combo-status])))))
+  (let [db (assoc-in (room-db [] [] :loading) [:room :combo-request-id] 2)]
+    (testing "combos-loaded"
+      (let [db (dispatched db [::room-events/combos-loaded 2 {:combos ["x y" "z w"]}])]
+        (is (= ["x y" "z w"] (get-in db [:room :combos])))
+        (is (= :loaded (get-in db [:room :combo-status])))))
+    (testing "combos-failed"
+      (is (= :failed (get-in (dispatched db [::room-events/combos-failed 2 {:status 0}])
+                             [:room :combo-status]))))
+    (testing "ignore responses to older requests"
+      (doseq [status [:loading :loaded :failed]
+              event [[::room-events/combos-loaded 1 {:combos ["x y"]}]
+                     [::room-events/combos-failed 1 {:status 0}]]]
+        (let [db (assoc-in db [:room :combo-status] status)]
+          (is (= db (dispatched db event))))))))
 
 ;; ==== START GAME ====
 (deftest start-game-test

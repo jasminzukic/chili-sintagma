@@ -88,25 +88,36 @@
 (rf/reg-event-fx
  ::fetch-combos
  (fn [{:keys [db]} _]
-   (let [{:keys [combo-amount language]} (:settings db)]
-     {:db (update db :room assoc :combos [] :combo-status :loading)
+   (let [{:keys [combo-amount language]} (:settings db)
+         request-id (inc (get-in db [:room :combo-request-id]))]
+     {:db (update db :room assoc
+                  :combos []
+                  :combo-status :loading
+                  :combo-request-id request-id)
       :http-xhrio {:method          :get
                    :uri             "/api/combos"
                    :params          {:language language :amount combo-amount}
                    :timeout         10000
                    :response-format (ajax/json-response-format {:keywords? true})
-                   :on-success      [::combos-loaded]
-                   :on-failure      [::combos-failed]}})))
+                   :on-success      [::combos-loaded request-id]
+                   :on-failure      [::combos-failed request-id]}})))
+
+(defn- latest-request? [db request-id]
+  (= request-id (get-in db [:room :combo-request-id])))
 
 (rf/reg-event-db
  ::combos-loaded
- (fn [db [_ {:keys [combos]}]]
-   (update db :room assoc :combos combos :combo-status :loaded)))
+ (fn [db [_ request-id {:keys [combos]}]]
+   (if (latest-request? db request-id)
+     (update db :room assoc :combos combos :combo-status :loaded)
+     db)))
 
 (rf/reg-event-db
  ::combos-failed
- (fn [db _]
-   (assoc-in db [:room :combo-status] :failed)))
+ (fn [db [_ request-id]]
+   (if (latest-request? db request-id)
+     (assoc-in db [:room :combo-status] :failed)
+     db)))
 
 (rf/reg-event-fx
  ::create-room

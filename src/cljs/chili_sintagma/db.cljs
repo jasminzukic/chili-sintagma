@@ -10,10 +10,11 @@
    :settings {:combo-amount  20
               :turn-duration 60
               :language      "en_us"}
-   :room {:custom-combos []
-          :teams         []
-          :combos        []
-          :combo-status  nil}
+   :room {:custom-combos    []
+          :teams            []
+          :combos           []
+          :combo-status     nil
+          :combo-request-id 0}
    :game nil})
 
 (def dev-db

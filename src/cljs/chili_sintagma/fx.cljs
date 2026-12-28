@@ -23,3 +23,7 @@
 (rf/reg-fx ::stop-interval stop-interval!)
 
 (rf/reg-fx ::reload-page (fn [_] (.reload js/location)))
+
+(rf/reg-fx ::push-history    #(.pushState js/history (name %) ""))
+(rf/reg-fx ::replace-history #(.replaceState js/history (name %) ""))
+(rf/reg-fx ::go-history      #(.go js/history %))

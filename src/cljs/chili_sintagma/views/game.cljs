@@ -3,6 +3,7 @@
             [re-frame.core :as rf]
             [chili-sintagma.combo-format :refer [words]]
             [chili-sintagma.format :as format]
+            [chili-sintagma.events.core :as events]
             [chili-sintagma.events.game :as game-events]
             [chili-sintagma.subs.game :as game-subs]
             [chili-sintagma.views.components :as components]))
@@ -127,7 +128,7 @@
       [:h3.panel-label "Final scores"]
       [scoreboard {:mark-winners? true}]]
      [:button.menu-btn.menu-btn--primary
-      {:on-click #(rf/dispatch [::game-events/leave-game])}
+      {:on-click #(rf/dispatch [::events/go-back])}
       "Main menu"]
      [combo-stats]]))
 

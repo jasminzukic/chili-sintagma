@@ -4,8 +4,9 @@
             [re-frame.core :as rf]
             [day8.re-frame.http-fx]
             [chili-sintagma.combo-format :as combo-format]
-            [chili-sintagma.limits :refer [limits]]
-            [chili-sintagma.game :as game]))
+            [chili-sintagma.fx :as fx]
+            [chili-sintagma.game :as game]
+            [chili-sintagma.limits :refer [limits]]))
 
 (defn- remove-at [v i]
   (into (subvec v 0 i) (subvec v (inc i))))
@@ -123,7 +124,8 @@
  ::create-room
  (fn [{:keys [db]} _]
    {:db (assoc db :active-panel :room)
-    :dispatch [::fetch-combos]}))
+    :fx [[:dispatch [::fetch-combos]]
+         [::fx/push-history :room]]}))
 
 ;; ==== START GAME ====
 (rf/reg-event-db

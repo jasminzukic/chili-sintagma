@@ -32,7 +32,7 @@
    [new-version-message]
    [:nav.menu
     [:button.menu-btn.menu-btn--primary
-     {:on-click #(rf/dispatch [::events/set-active-panel :new-game])}
+     {:on-click #(rf/dispatch [::events/open-panel :new-game])}
      "Start new game"]
     [:button.menu-btn.menu-btn--secondary
      "Join game (SOON!)"]]

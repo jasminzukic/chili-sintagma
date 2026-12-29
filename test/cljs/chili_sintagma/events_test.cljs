@@ -69,17 +69,14 @@
       (is (= :menu (:active-panel db)))
       (is (= [[:dispatch [::events/check-version]]] fx)))))
 
+(deftest open-panel-test
+  (is (= [[:dispatch [::events/set-active-panel :new-game]]
+          [::fx/push-history :new-game]]
+         (second (effects-of db/default-db [::events/open-panel :new-game])))))
+
 (deftest go-back-test
-  (testing "goes to previous panel"
-    (doseq [[panel target] {:new-game :menu
-                            :room     :new-game}]
-      (is (= [[:dispatch [::events/set-active-panel target]]]
-             (second (effects-of (assoc db/default-db :active-panel panel)
-                                 [::events/go-back]))))))
-  (testing "does nothing during game or in menu"
-    (doseq [panel [:menu :game]]
-      (let [db (assoc db/default-db :active-panel panel)]
-        (is (= [db []] (effects-of db [::events/go-back])))))))
+  (is (= [[::fx/go-history -1]]
+         (second (effects-of db/default-db [::events/go-back])))))
 
 (deftest check-version-test
   (testing "fetch version from server in menu panel"
@@ -205,7 +202,9 @@
   (let [db (dispatched db/default-db [::room-events/create-room])]
     (is (= :room (:active-panel db)))
     (testing "fetching syntagmas"
-      (is (= [[:dispatch [::room-events/fetch-combos]]] @effects)))))
+      (is (= [[:dispatch [::room-events/fetch-combos]]
+              [::fx/push-history :room]]
+             @effects)))))
 
 (deftest fetch-combos-test
   (let [db (dispatched (assoc-in (room-db [] [] :failed) [:room :combos] ["old syntagma"])

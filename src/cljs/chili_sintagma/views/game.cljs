@@ -133,9 +133,14 @@
      [combo-stats]]))
 
 (defn game-panel []
-  (case @(rf/subscribe [::game-subs/phase])
-    :round-intro [round-intro]
-    :turn        [turn]
-    :next-team   [next-team]
-    :game-over   [game-over]
-    [:div "Unknown phase"]))
+  (let [leaving? @(rf/subscribe [::game-subs/leaving-game?])]
+    [:div.game {:on-click (when leaving? #(rf/dispatch [::game-events/stay-in-game]))}
+     (when leaving?
+       [:p.leave-message {:role "alert"}
+        "Press Back one more time to leave the game. Progress will be lost."])
+     (case @(rf/subscribe [::game-subs/phase])
+       :round-intro [round-intro]
+       :turn        [turn]
+       :next-team   [next-team]
+       :game-over   [game-over]
+       [:div "Unknown phase"])]))

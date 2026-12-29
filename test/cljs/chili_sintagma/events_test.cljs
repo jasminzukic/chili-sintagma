@@ -244,7 +244,11 @@
     (let [db (dispatched (room-db ["A" "B"] [] :loaded) [::room-events/start-game])]
       (is (= :game (:active-panel db)))
       (is (= ["A" "B"] (map :name (get-in db [:game :teams]))))
-      (is (= (set combos) (set (get-in db [:game :combos]))))))
+      (is (= (set combos) (set (get-in db [:game :combos]))))
+      (testing "Back transitions to :leave-game instead of :room"
+        (is (= [[::fx/replace-history :leave-game]
+                [::fx/push-history :game]]
+               @effects)))))
   (testing "fetch failed but there is enough custom syntagmas"
     (let [db (dispatched (room-db ["A" "B"] ["k l" "m n" "o p" "q r" "s t"] :failed)
                          [::room-events/start-game])]
@@ -364,10 +368,17 @@
     (testing "already at the menu entry, so not one more back"
       (is (= [[:dispatch [::game-events/leave-game]]]
              (second (moved db :menu)))))
+    (testing "a tap hides the message and restores the entry"
+      (is (= [(game-db) [[::fx/push-history :game]]]
+             (effects-of db [::game-events/stay-in-game]))))
     (testing "Forward hides the message"
       (is (= [(game-db) []] (moved db :game))))
     (testing "leaving resets the message"
       (is (false? (get-in (dispatched db [::game-events/leave-game]) [:ui :leaving-game?]))))))
+
+(deftest stay-in-game-test
+  (testing "does nothing without the message"
+    (is (= [(game-db) []] (effects-of (game-db) [::game-events/stay-in-game])))))
 
 (deftest back-after-game-over-test
   (testing "leaves game without the message"

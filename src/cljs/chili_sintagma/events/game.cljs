@@ -46,6 +46,14 @@
            (stats-effect game new-game (get-in db [:settings :language]))]})))
 
 (rf/reg-event-fx
+ ::stay-in-game
+ (fn [{:keys [db]} _]
+   (if (get-in db [:ui :leaving-game?])
+     {:db (assoc-in db [:ui :leaving-game?] false)
+      :fx [[::fx/push-history :game]]}
+     {})))
+
+(rf/reg-event-fx
  ::leave-game
  (fn [{:keys [db]} _]
    {:db (-> db

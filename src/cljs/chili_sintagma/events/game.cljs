@@ -48,9 +48,11 @@
 (rf/reg-event-fx
  ::leave-game
  (fn [{:keys [db]} _]
-   {:db (assoc db
-               :game nil
-               :active-panel :menu
-               :room (assoc (:room db/default-db)
-                            :teams (get-in db [:room :teams])))
-    :dispatch [::events/check-version]}))
+   {:db (-> db
+            (assoc :game nil
+                   :active-panel :menu
+                   :room (assoc (:room db/default-db)
+                                :teams (get-in db [:room :teams])))
+            (assoc-in [:ui :leaving-game?] false))
+    :fx [(timer-effect (:game db) nil)
+         [:dispatch [::events/check-version]]]}))

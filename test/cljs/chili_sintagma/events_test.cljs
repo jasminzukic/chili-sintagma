@@ -320,3 +320,9 @@
       (is (= :post (:method request)))
       (is (= "/api/combo-stats" (:uri request)))
       (is (= (game/stats-request (:game db) "en_us") (:params request))))))
+
+(deftest leave-game-during-turn-test
+  (testing "stops turn timer"
+    (is (= [[::fx/stop-interval :turn-timer]
+            [:dispatch [::events/check-version]]]
+           (second (effects-of (last-guess-db) [::game-events/leave-game]))))))

@@ -5,6 +5,7 @@
             [chili-sintagma.db :as db]
             [chili-sintagma.fx :as fx]
             [chili-sintagma.events.core :as events]
+            [chili-sintagma.events.history :as history-events]
             [chili-sintagma.events.new-game :as new-game-events]
             [chili-sintagma.events.room :as room-events]
             [chili-sintagma.events.game :as game-events]
@@ -30,7 +31,8 @@
   []
   (reset! restore-handlers (rf/make-restore-fn))
   (reset! effects [])
-  (doseq [fx-id [:http-xhrio :dispatch ::fx/start-interval ::fx/stop-interval ::fx/reload-page]]
+  (doseq [fx-id [:http-xhrio :dispatch ::fx/start-interval ::fx/stop-interval ::fx/reload-page
+                 ::fx/push-history ::fx/replace-history ::fx/go-history]]
     (rf/reg-fx fx-id (fn [value] (swap! effects conj [fx-id value]))))
   (rf/reg-cofx ::fx/now #(assoc % :now now)))
 
@@ -326,3 +328,50 @@
     (is (= [[::fx/stop-interval :turn-timer]
             [:dispatch [::events/check-version]]]
            (second (effects-of (last-guess-db) [::game-events/leave-game]))))))
+
+;; ==== HISTORY ====
+(defn- moved
+  "app-db and effects after browser moved to history entry of `panel`"
+  [db panel]
+  (effects-of db [::history-events/moved panel]))
+
+(deftest back-outside-game-test
+  (doseq [[from to] [[:new-game :menu] [:room :new-game] [:room :menu]]]
+    (is (= [[:dispatch [::events/set-active-panel to]]]
+           (second (moved (assoc db/default-db :active-panel from) to))))))
+
+(deftest entry-of-active-panel-test
+  (doseq [panel [:menu :new-game :room]]
+    (let [db (assoc db/default-db :active-panel panel)]
+      (is (= [db []] (moved db panel))))))
+
+(deftest forward-and-reload-test
+  (testing "entries that don't fit the active panel are left again"
+    (doseq [[active-panel panel] [[:menu :new-game] [:menu :room] [:menu :leave-game]
+                                  [:menu :game] [:new-game :room]]]
+      (let [db (assoc db/default-db :active-panel active-panel)]
+        (is (= [db [[::fx/go-history -1]]] (moved db panel)))))))
+
+(deftest back-in-game-test
+  (let [[db fx] (moved (game-db) :leave-game)]
+    (testing "first Back only shows the message"
+      (is (true? (get-in db [:ui :leaving-game?])))
+      (is (= (:game (game-db)) (:game db)))
+      (is (= [] fx)))
+    (testing "second Back leaves the game"
+      (is (= [[:dispatch [::game-events/leave-game]]
+              [::fx/go-history -1]]
+             (second (moved db :new-game)))))
+    (testing "already at the menu entry, so not one more back"
+      (is (= [[:dispatch [::game-events/leave-game]]]
+             (second (moved db :menu)))))
+    (testing "Forward hides the message"
+      (is (= [(game-db) []] (moved db :game))))
+    (testing "leaving resets the message"
+      (is (false? (get-in (dispatched db [::game-events/leave-game]) [:ui :leaving-game?]))))))
+
+(deftest back-after-game-over-test
+  (testing "leaves game without the message"
+    (is (= [[:dispatch [::game-events/leave-game]]
+            [::fx/go-history -1]]
+           (second (moved (assoc-in (game-db) [:game :phase] :game-over) :leave-game))))))

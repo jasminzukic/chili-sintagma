@@ -6,7 +6,8 @@
    :ui {:combo-input ""
         :combo-error nil
         :team-input ""
-        :team-error nil}
+        :team-error nil
+        :leaving-game? false}
    :settings {:combo-amount  20
               :turn-duration 60
               :language      "en_us"}

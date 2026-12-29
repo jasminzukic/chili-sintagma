@@ -17,3 +17,5 @@
 (rf/reg-sub ::next-team        :<- [::game] :-> game/next-team)
 (rf/reg-sub ::winners          :<- [::game] :-> game/winners)
 (rf/reg-sub ::combo-stats-rows :<- [::game] :-> game/combo-stats-rows)
+
+(rf/reg-sub ::leaving-game?    :-> #(get-in % [:ui :leaving-game?]))

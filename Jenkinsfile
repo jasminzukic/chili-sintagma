@@ -2,9 +2,16 @@ pipeline {
     agent any
 
     stages {
-        stage ('Build jar') {
+        stage('Test') {
             steps {
                 sh 'npm ci'
+                sh 'npm test'
+                sh 'lein test'
+            }
+        }
+
+        stage ('Build jar') {
+            steps {
                 sh 'npm run release'
                 sh 'lein uberjar'
             }

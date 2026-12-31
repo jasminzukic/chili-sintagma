@@ -44,7 +44,7 @@ pipeline {
                     sh '''
                         echo 'chilisintagma.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOOu8MyAX5Ml3gHKkjj3O9FPxZ9qlCu4rTV4b3w5eA7r' > target/known_hosts
                         jar=target/uberjar/chili-sintagma.jar
-                        (sha256sum < #jar; cat $jar) | ssh -i "$KEY" -o UserKnownHostsFile=target/known_hosts -o BatchMode=yes "$VPS_USER@chilisintagma.com"
+                        (sha256sum < $jar; cat $jar) | ssh -i "$KEY" -o UserKnownHostsFile=target/known_hosts -o BatchMode=yes "$VPS_USER@chilisintagma.com"
                     '''
                 }
             }

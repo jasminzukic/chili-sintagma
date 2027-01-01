@@ -274,6 +274,41 @@
       (doseq [type [:ready :correct :skip :pass :tick :unknown]]
         (is (= game (game/act game {:type type :now 300000})) (str type))))))
 
+(deftest resume-test
+  (testing "nothing changes outside of turn phase"
+    (is (= (new-game) (game/resume (new-game) 999999))))
+  (testing "turn phase with time left continues on"
+    (is (= (assoc (started-game) :seconds-left 20)
+           (game/resume (started-game) 40000))))
+  (testing "time ran out while game wasn't on"
+    (let [game (game/resume (started-game) 999999)]
+      (is (= :interrupted (:phase game)))
+      (is (= 0 (:team-idx game)))
+      (is (= combos (:remaining game)))
+      (is (= 60000 (get-in game [:combo-stats "a b" :ms :verbal]))
+          "only time until turn end counts")
+      (is (= game (game/resume game 1999999))
+          "resuming more times doesn't change anything"))))
+
+(deftest interrupted-test
+  (let [game (-> (started-game)
+                 (game/act {:type :skip :now 1000})
+                 (game/resume 999999))]
+    (testing "continue with same team and syntagma but with 15 seconds left, skip stays used"
+      (let [continued (game/act game {:type :continue :now 1000000})]
+        (is (= :turn (:phase continued)))
+        (is (= 15 (:seconds-left continued)))
+        (is (= 1015000 (:turn-ends-at continued)))
+        (is (= 0 (:team-idx continued)))
+        (is (= (:remaining game) (:remaining continued)))
+        (is (true? (:skip-used? continued)))))
+    (testing "passing to next team gets full turn"
+      (let [passed (game/act game {:type :pass :now 1000000})]
+        (is (= :next-team (:phase passed)))
+        (is (= 1 (:team-idx passed)))
+        (is (= 60 (:seconds-left passed)))
+        (is (= (set combos) (set (:remaining passed))))))))
+
 (deftest can-pass-test
   (testing "new game. team not ready yet"
     (is (false? (game/can-pass? (new-game)))))

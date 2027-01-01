@@ -210,6 +210,17 @@
         (assoc :skip-used? true))
     game))
 
+;; how much time a team gets when time ran out while game was closed
+(def continue-seconds 15)
+
+(defmethod apply-action [:interrupted :continue] [game {:keys [now]}]
+  (-> game
+      (assoc :seconds-left continue-seconds)
+      (start-clock now)))
+
+(defmethod apply-action [:interrupted :pass] [game _]
+  (end-turn game))
+
 (defmethod apply-action :default [game _]
   game)
 ;; =====================
@@ -219,3 +230,21 @@
   (-> game
       (apply-action {:type :tick :now (:now action)})
       (apply-action action)))
+
+(defn resume
+  "Brings saved game up to date.
+  If time ran out in the meantime, current team decides how to go on"
+  [game now]
+  (cond
+    (not= :turn (:phase game))
+    game
+
+    (pos? (seconds-until-end game now))
+    (apply-action game {:type :tick :now now})
+
+    :else
+    (-> game
+        (record-time now)
+        (assoc :phase :interrupted
+               :seconds-left 0
+               :turn-ends-at nil))))

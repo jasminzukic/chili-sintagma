@@ -2,9 +2,10 @@
   (:require [clojure.string :as str]
             [re-frame.core :as rf]
             [chili-sintagma.combo-format :refer [words]]
-            [chili-sintagma.format :as format]
             [chili-sintagma.events.core :as events]
             [chili-sintagma.events.game :as game-events]
+            [chili-sintagma.format :as format]
+            [chili-sintagma.game :as game]
             [chili-sintagma.subs.game :as game-subs]
             [chili-sintagma.views.components :as components]))
 
@@ -96,6 +97,25 @@
     [team-info]]
    [ready-actions]])
 
+(defn- interrupted []
+  (let [team @(rf/subscribe [::game-subs/current-team])
+        next-team @(rf/subscribe [::game-subs/next-team])]
+    [:div.page
+     [components/title]
+     [:section.card
+      [:div.card-section
+       [:h2.round-number "Time ran out while you were away"]]
+      [:div.card-section
+       [:p.panel-label "Current team"]
+       [:p.next-team (:name team)]]
+      [:div.menu
+       [:button.menu-btn.menu-btn--primary
+        {:on-click #(rf/dispatch [::game-events/action {:type :continue}])}
+        (str "Continue with " game/continue-seconds " seconds")]
+       [:button.menu-btn.menu-btn--secondary
+        {:on-click #(rf/dispatch [::game-events/action {:type :pass}])}
+        (str "Pass to " (:name next-team))]]]]))
+
 (defn- combo-stats []
   (let [rows @(rf/subscribe [::game-subs/combo-stats-rows])]
     [:details.scores.expandable
@@ -143,4 +163,5 @@
        :turn        [turn]
        :next-team   [next-team]
        :game-over   [game-over]
+       :interrupted [interrupted]
        [:div "Unknown phase"])]))

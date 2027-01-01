@@ -9,7 +9,7 @@
             [chili-sintagma.views.components :as components]))
 
 ;; ==== COMMON LIST FIELD FNs ====
-(defn- list-field-input [{:keys [id placeholder input-sub on-add on-change]}]
+(defn- list-field-input [{:keys [id aria-label placeholder input-sub on-add on-change]}]
   (let [value @(rf/subscribe input-sub)]
     [:form.input-button-row
      {:on-submit #(do (.preventDefault %)
@@ -17,6 +17,7 @@
      [:input {:id          id
               :type        "text"
               :placeholder placeholder
+              :aria-label  aria-label
               :value       value
               :on-change #(rf/dispatch (conj on-change (.. % -target -value)))}]
      [:button.menu-btn.menu-btn--secondary.menu-btn--small {:type "submit"} "Add"]]))
@@ -44,7 +45,8 @@
 
 (defn- list-field [{:keys [id label] :as opts}]
   [:div.form-group
-   [:label {:for id} label]
+   (when label
+     [:label {:for id} label])
    [list-field-input opts]
    [list-field-error opts]
    [list-field-items opts]])
@@ -92,19 +94,23 @@
       "Add your own custom syntagmas")))
 
 (defn- custom-combo-field []
-  [list-field
-   {:id             "custom-combo"
-    :label          [custom-combo-field-label]
-    :placeholder    "e.g. chilli syntagma"
-    :item-name      "syntagma"
-    :show-item      mask-combo
-    :error->message combo-input-error->message
-    :input-sub      [::room-subs/combo-input]
-    :error-sub      [::room-subs/combo-error]
-    :items-sub      [::room-subs/custom-combos]
-    :on-add         [::room-events/add-custom-combo]
-    :on-change      [::room-events/set-combo-input]
-    :on-remove      [::room-events/remove-custom-combo]}])
+  [:details.expandable
+   {:open      @(rf/subscribe [::room-subs/custom-combos-open?])
+    :on-toggle #(rf/dispatch [::room-events/set-custom-combos-open (.. % -target -open)])}
+   [:summary [:span.expandable__label [custom-combo-field-label]]]
+   [list-field
+    {:id             "custom-combo"
+     :aria-label     "Custom syntagma"
+     :placeholder    "e.g. chilli syntagma"
+     :item-name      "syntagma"
+     :show-item      mask-combo
+     :error->message combo-input-error->message
+     :input-sub      [::room-subs/combo-input]
+     :error-sub      [::room-subs/combo-error]
+     :items-sub      [::room-subs/custom-combos]
+     :on-add         [::room-events/add-custom-combo]
+     :on-change      [::room-events/set-combo-input]
+     :on-remove      [::room-events/remove-custom-combo]}]])
 
 ;; ==== ROOM ====
 (defn- combo-failed-message []

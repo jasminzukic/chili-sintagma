@@ -223,6 +223,15 @@ button, input, select {
     text-align: left;
 }
 
+.panel-form summary {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.panel-form details[open] summary {
+    margin-bottom: 6px;
+}
+
 .form-group {
     display: grid;
     gap: 6px;

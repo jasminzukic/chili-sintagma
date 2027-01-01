@@ -64,11 +64,11 @@
    :duplicate "This team name already exists"})
 
 (defn- team-name-field []
-  (let [min-team-amount (get-in limits [:team-amount :min])
-        max-team-amount (get-in limits [:team-amount :max])]
+  (let [min-team-amount (get-in limits [:team-amount :min])]
     [list-field
      {:id             "teams"
-      :label          (str "Add teams (min " min-team-amount ", max " max-team-amount ")")
+      :label          (str "Add at least " min-team-amount " teams")
+      :placeholder    "Team name"
       :item-name      "team"
       :error->message team-error->message
       :input-sub      [::room-subs/team-input]
@@ -91,7 +91,7 @@
   (let [custom-combo-count @(rf/subscribe [::room-subs/custom-combo-count])]
     (if (pos? custom-combo-count)
       (str "Custom syntagmas (" custom-combo-count " added)")
-      "Add your own custom syntagmas")))
+      "Add your own devious syntagmas (optional)")))
 
 (defn- custom-combo-field []
   [:details.expandable
@@ -137,7 +137,6 @@
   [:div.page
    [components/title]
    [:div.panel-section
-    [:h2.panel-label "Add team names and (optionally) your own syntagmas:"]
     [:div.panel-form
      [team-name-field]
      [custom-combo-field]

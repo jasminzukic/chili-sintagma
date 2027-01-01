@@ -226,9 +226,12 @@ button, input, select {
 .panel-form summary {
     font-size: 0.9rem;
     font-weight: 600;
+    color: var(--text-faint);
+    transition: color 0.15s;
 }
 
 .panel-form details[open] summary {
+    color: var(--text);
     margin-bottom: 6px;
 }
 

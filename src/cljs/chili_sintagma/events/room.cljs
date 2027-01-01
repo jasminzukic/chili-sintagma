@@ -54,6 +54,11 @@
 
 ;; ==== COMBOS ====
 (rf/reg-event-db
+ ::set-custom-combos-open
+ (fn [db [_ open?]]
+   (assoc-in db [:ui :custom-combos-open?] open?)))
+
+(rf/reg-event-db
  ::set-combo-input
  (fn [db [_ value]]
    (update db :ui assoc :combo-input value :combo-error nil)))
@@ -117,13 +122,17 @@
  ::combos-failed
  (fn [db [_ request-id]]
    (if (latest-request? db request-id)
-     (assoc-in db [:room :combo-status] :failed)
+     (-> db
+         (assoc-in [:room :combo-status] :failed)
+         (assoc-in [:ui :custom-combos-open?] true))
      db)))
 
 (rf/reg-event-fx
  ::create-room
  (fn [{:keys [db]} _]
-   {:db (assoc db :active-panel :room)
+   {:db (-> db
+            (assoc :active-panel :room)
+            (assoc-in [:ui :custom-combos-open?] false))
     :fx [[:dispatch [::fetch-combos]]
          [::fx/push-history :room]]}))
 

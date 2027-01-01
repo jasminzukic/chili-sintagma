@@ -3,7 +3,8 @@
 (def default-db
   {:active-panel :menu
    :server-version nil
-   :ui {:combo-input ""
+   :ui {:custom-combos-open? false
+        :combo-input ""
         :combo-error nil
         :team-input ""
         :team-error nil

@@ -167,6 +167,11 @@
       (dispatched [::room-events/set-combo-input input])
       (dispatched [::room-events/add-custom-combo])))
 
+(deftest set-custom-combos-open-test
+  (doseq [open? [true false]]
+    (is (= open? (get-in (dispatched db/default-db [::room-events/set-custom-combos-open open?])
+                         [:ui :custom-combos-open?])))))
+
 (deftest add-custom-combo-test
   (testing "valid syntagma is added and input is cleared"
     (let [db (add-combo ["a b"] "red chilli")]
@@ -199,8 +204,11 @@
 
 ;; ==== FETCHED COMBOS ====
 (deftest create-room-test
-  (let [db (dispatched db/default-db [::room-events/create-room])]
+  (let [db (dispatched (assoc-in db/default-db [:ui :custom-combos-open?] true)
+                       [::room-events/create-room])]
     (is (= :room (:active-panel db)))
+    (testing "custom syntagmas start closed"
+      (is (false? (get-in db [:ui :custom-combos-open?]))))
     (testing "fetching syntagmas"
       (is (= [[:dispatch [::room-events/fetch-combos]]
               [::fx/push-history :room]]
@@ -229,8 +237,10 @@
         (is (= ["x y" "z w"] (get-in db [:room :combos])))
         (is (= :loaded (get-in db [:room :combo-status])))))
     (testing "combos-failed"
-      (is (= :failed (get-in (dispatched db [::room-events/combos-failed 2 {:status 0}])
-                             [:room :combo-status]))))
+      (let [db (dispatched db [::room-events/combos-failed 2 {:status 0}])]
+        (is (= :failed (get-in db [:room :combo-status])))
+        (testing "custom syntagmas opens up"
+          (is (true? (get-in db [:ui :custom-combos-open?]))))))
     (testing "ignore responses to older requests"
       (doseq [status [:loading :loaded :failed]
               event [[::room-events/combos-loaded 1 {:combos ["x y"]}]

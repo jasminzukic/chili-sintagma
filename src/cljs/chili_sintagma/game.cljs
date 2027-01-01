@@ -70,12 +70,16 @@
 (defn- seconds-until-end [game now]
   (max 0 (Math/ceil (/ (- (:turn-ends-at game) now) 1000))))
 
-(defn- start-turn [game now]
+(defn- start-clock [game now]
   (assoc game
          :phase :turn
          :turn-ends-at (+ now (* 1000 (:seconds-left game)))
-         :shown-at now
-         :skip-used? false))
+         :shown-at now))
+
+(defn- start-turn [game now]
+  (-> game
+      (start-clock now)
+      (assoc :skip-used? false)))
 
 (defn can-skip? [game]
   (and (not (:skip-used? game))

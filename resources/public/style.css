@@ -466,23 +466,23 @@ button, input, select {
     text-align: left;
 }
 
-.combo-stats-details summary {
+.expandable summary {
     list-style: none;
     cursor: pointer;
 }
 
-.combo-stats-details summary::-webkit-details-marker {
+.expandable summary::-webkit-details-marker {
     display: none;
 }
 
-.combo-stats-details .panel-label::before {
+.expandable__label::before {
     content: "▸";
     display: inline-block;
     margin-right: 6px;
     transition: transform 0.15s;
 }
 
-.combo-stats-details[open] .panel-label::before {
+.expandable[open] .expandable__label::before {
     transform: rotate(90deg);
 }
 

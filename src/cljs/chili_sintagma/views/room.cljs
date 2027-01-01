@@ -9,7 +9,7 @@
             [chili-sintagma.views.components :as components]))
 
 ;; ==== COMMON LIST FIELD FNs ====
-(defn- list-field-input [{:keys [id aria-label placeholder input-sub on-add on-change]}]
+(defn- list-field-input [{:keys [id aria-label hint placeholder input-sub on-add on-change]}]
   (let [value @(rf/subscribe input-sub)]
     [:form.input-button-row
      {:on-submit #(do (.preventDefault %)
@@ -18,6 +18,7 @@
               :type        "text"
               :placeholder placeholder
               :aria-label  aria-label
+              :aria-describedby (when hint (str id "-hint"))
               :value       value
               :on-change #(rf/dispatch (conj on-change (.. % -target -value)))}]
      [:button.menu-btn.menu-btn--secondary.menu-btn--small {:type "submit"} "Add"]]))
@@ -43,10 +44,12 @@
             "×"]])
         items)])))
 
-(defn- list-field [{:keys [id label] :as opts}]
+(defn- list-field [{:keys [id label hint] :as opts}]
   [:div.form-group
    (when label
      [:label {:for id} label])
+   (when hint
+     [:p.form-hint {:id (str id "-hint")} hint])
    [list-field-input opts]
    [list-field-error opts]
    [list-field-items opts]])
@@ -101,6 +104,7 @@
    [list-field
     {:id             "custom-combo"
      :aria-label     "Custom syntagma"
+     :hint           "These words are saved on our server after the game, so don't enter personal data if you care about your privacy."
      :placeholder    "e.g. chilli syntagma"
      :item-name      "syntagma"
      :show-item      mask-combo

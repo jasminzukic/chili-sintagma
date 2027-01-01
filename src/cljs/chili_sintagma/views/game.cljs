@@ -107,14 +107,14 @@
        [:h2.round-number "Time ran out while you were away"]]
       [:div.card-section
        [:p.panel-label "Current team"]
-       [:p.next-team (:name team)]]
-      [:div.menu
-       [:button.menu-btn.menu-btn--primary
-        {:on-click #(rf/dispatch [::game-events/action {:type :continue}])}
-        (str "Continue with " game/continue-seconds " seconds")]
-       [:button.menu-btn.menu-btn--secondary
-        {:on-click #(rf/dispatch [::game-events/action {:type :pass}])}
-        (str "Pass to " (:name next-team))]]]]))
+       [:p.next-team (:name team)]]]
+     [:div.menu
+      [:button.menu-btn.menu-btn--primary
+       {:on-click #(rf/dispatch [::game-events/action {:type :continue}])}
+       (str "Continue with " game/continue-seconds " seconds")]
+      [:button.menu-btn.menu-btn--secondary
+       {:on-click #(rf/dispatch [::game-events/action {:type :pass}])}
+       (str "Pass to " (:name next-team))]]]))
 
 (defn- combo-stats []
   (let [rows @(rf/subscribe [::game-subs/combo-stats-rows])]

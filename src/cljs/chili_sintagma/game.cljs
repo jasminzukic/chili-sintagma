@@ -27,8 +27,9 @@
 (defn- new-combo-stats [combos]
   (zipmap combos (repeat {:ms (per-round 0) :skips (per-round 0)})))
 
-(defn new-game [{:keys [turn-duration]} team-names combos]
-  {:phase         :round-intro
+(defn new-game [{:keys [started-at turn-duration]} team-names combos]
+  {:started-at    started-at
+   :phase         :round-intro
    :round         0
    :teams         (mapv new-team team-names)
    :team-idx      0

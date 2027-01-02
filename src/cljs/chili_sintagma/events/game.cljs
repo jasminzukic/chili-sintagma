@@ -5,7 +5,8 @@
             [chili-sintagma.db :as db]
             [chili-sintagma.fx :as fx]
             [chili-sintagma.game :as game]
-            [chili-sintagma.events.core :as events]))
+            [chili-sintagma.events.core :as events]
+            [chili-sintagma.saved-game :as saved-game]))
 
 (def ^:private turn-timer
   {:id :turn-timer
@@ -43,6 +44,7 @@
          new-game (game/act game (assoc action :now now))]
      {:db (assoc db :game new-game)
       :fx [(timer-effect game new-game)
+           (saved-game/save-effect game new-game)
            (stats-effect game new-game (get-in db [:settings :language]))]})))
 
 (rf/reg-event-fx

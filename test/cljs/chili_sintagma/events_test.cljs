@@ -12,7 +12,8 @@
             [chili-sintagma.game :as game]
             [chili-sintagma.helpers :as h :refer [combos room-db]]
             [chili-sintagma.limits :refer [limits]]
-            [chili-sintagma.rounds :refer [rounds]]))
+            [chili-sintagma.rounds :refer [rounds]]
+            [chili-sintagma.saved-game :as saved-game]))
 
 ;; in browser console, re-frame warns on every subscribe outside of a component
 ;; turn it off during tests
@@ -32,7 +33,8 @@
   (reset! restore-handlers (rf/make-restore-fn))
   (reset! effects [])
   (doseq [fx-id [:http-xhrio :dispatch ::fx/start-interval ::fx/stop-interval ::fx/reload-page
-                 ::fx/push-history ::fx/replace-history ::fx/go-history]]
+                 ::fx/push-history ::fx/replace-history ::fx/go-history
+                 ::fx/store-item ::fx/remove-item]]
     (rf/reg-fx fx-id (fn [value] (swap! effects conj [fx-id value]))))
   (rf/reg-cofx ::fx/now #(assoc % :now now)))
 
@@ -255,9 +257,11 @@
       (is (= :game (:active-panel db)))
       (is (= ["A" "B"] (map :name (get-in db [:game :teams]))))
       (is (= (set combos) (set (get-in db [:game :combos]))))
-      (testing "Back transitions to :leave-game instead of :room"
+      (is (= now (get-in db [:game :started-at])))
+      (testing "Back transitions to :leave-game instead of :room. Game is saved."
         (is (= [[::fx/replace-history :leave-game]
-                [::fx/push-history :game]]
+                [::fx/push-history :game]
+                (saved-game/save-effect nil (:game db))]
                @effects)))))
   (testing "fetch failed but there is enough custom syntagmas"
     (let [db (dispatched (room-db ["A" "B"] ["k l" "m n" "o p" "q r" "s t"] :failed)
@@ -284,20 +288,27 @@
                    [:game :turn-ends-at])))))
 
 (deftest action-timer-test
-  (let [[db ready-fx] (effects-of (game-db) [::game-events/action {:type :ready}])
+  (let [timer-effects (partial filterv (comp #{::fx/start-interval ::fx/stop-interval} first))
+        [db ready-fx] (effects-of (game-db) [::game-events/action {:type :ready}])
         [db correct-fx] (effects-of db [::game-events/action {:type :correct}])
         [db tick-fx] (effects-of (assoc-in db [:game :turn-ends-at] now)
                                  [::game-events/action {:type :tick}])]
-    (testing "pressing 'ready' starts the timer and sends no stats"
+    (testing "pressing 'ready' starts the timer"
       (is (= [[::fx/start-interval {:id    :turn-timer
                                     :event [::game-events/action {:type :tick}]
                                     :ms    1000}]]
-             ready-fx)))
+             (timer-effects ready-fx))))
     (testing "action during turn leaves timer alone"
-      (is (= [] correct-fx)))
+      (is (= [] (timer-effects correct-fx))))
     (testing "time running out stops the timer"
       (is (= :next-team (get-in db [:game :phase])))
-      (is (= [[::fx/stop-interval :turn-timer]] tick-fx)))))
+      (is (= [[::fx/stop-interval :turn-timer]] (timer-effects tick-fx))))))
+
+(deftest action-saves-game-test
+  (testing "changed game is saved"
+    (let [[db fx] (effects-of (game-db) [::game-events/action {:type :ready}])]
+      (is (some #{(saved-game/save-effect nil (:game db))} fx))
+      (is (not-any? #{:http-xhrio} (map first fx)) "no stats before end"))))
 
 (deftest action-wrong-phase-test
   (testing "wrong-phase action does nothing"
@@ -332,6 +343,7 @@
     (let [db (dispatched (last-guess-db) [::game-events/action {:type :correct}])
           [_ request] (some #(when (= :http-xhrio (first %)) %) @effects)]
       (is (= :game-over (get-in db [:game :phase])))
+      (is (some #{[::fx/remove-item saved-game/storage-key]} @effects) "saved game is removed")
       (is (= :post (:method request)))
       (is (= "/api/combo-stats" (:uri request)))
       (is (= (game/stats-request (:game db) "en_us") (:params request))))))

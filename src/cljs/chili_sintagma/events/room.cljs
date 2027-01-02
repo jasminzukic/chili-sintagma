@@ -6,7 +6,8 @@
             [chili-sintagma.combo-format :as combo-format]
             [chili-sintagma.fx :as fx]
             [chili-sintagma.game :as game]
-            [chili-sintagma.limits :refer [limits]]))
+            [chili-sintagma.limits :refer [limits]]
+            [chili-sintagma.saved-game :as saved-game]))
 
 (defn- remove-at [v i]
   (into (subvec v 0 i) (subvec v (inc i))))
@@ -139,17 +140,20 @@
 ;; ==== START GAME ====
 (rf/reg-event-fx
  ::start-game
- (fn [{:keys [db]} _]
+ [(rf/inject-cofx ::fx/now)]
+ (fn [{:keys [db now]} _]
    (let [{:keys [teams custom-combos combos combo-status]} (:room db)
          combo-amount (get-in db [:settings :combo-amount])]
      (if (and (game/enough-teams? teams)
               (game/enough-combos? combo-amount custom-combos combo-status))
-       {:db (assoc db
-                   :game (game/new-game (:settings db)
-                                        teams
-                                        (shuffle (game/merge-combos combo-amount custom-combos combos)))
-                   :active-panel :game)
-        ;; Replace :room with :leave-game so Back button lands there instead
-        :fx [[::fx/replace-history :leave-game]
-             [::fx/push-history :game]]}
+       (let [new-game (game/new-game (assoc (:settings db) :started-at now)
+                                     teams
+                                     (shuffle (game/merge-combos combo-amount custom-combos combos)))]
+         {:db (assoc db
+                     :game new-game
+                     :active-panel :game)
+          ;; Replace :room with :leave-game so Back button lands there instead
+          :fx [[::fx/replace-history :leave-game]
+               [::fx/push-history :game]
+               (saved-game/save-effect nil new-game)]})
        {}))))

@@ -157,7 +157,7 @@
     [:div.game {:on-click (when leaving? #(rf/dispatch [::game-events/stay-in-game]))}
      (when leaving?
        [:p.leave-message {:role "alert"}
-        "Press Back one more time to leave the game. Progress will be lost."])
+        "Press Back one more time to leave the game. You can resume it from the main menu."])
      (case @(rf/subscribe [::game-subs/phase])
        :round-intro [round-intro]
        :turn        [turn]

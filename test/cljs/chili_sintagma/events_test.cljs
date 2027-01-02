@@ -258,8 +258,10 @@
 ;; ==== START GAME ====
 (deftest start-game-test
   (testing "enough teams and syntagmas"
-    (let [db (dispatched (room-db ["A" "B"] [] :loaded) [::room-events/start-game])]
+    (let [db (dispatched (assoc (room-db ["A" "B"] [] :loaded) :saved-game {:phase :turn})
+                         [::room-events/start-game])]
       (is (= :game (:active-panel db)))
+      (is (nil? (:saved-game db)) "new game replaces the saved one")
       (is (= ["A" "B"] (map :name (get-in db [:game :teams]))))
       (is (= (set combos) (set (get-in db [:game :combos]))))
       (is (= now (get-in db [:game :started-at])))
@@ -347,6 +349,32 @@
           (is (nil? (:saved-game db)))
           (is (= [[::fx/remove-item saved-game/storage-key]] fx))))))
 
+(deftest resume-game-test
+  (let [turn (:game (dispatched (game-db) [::game-events/action {:type :ready}]))
+        menu-db (assoc db/default-db :saved-game turn)]
+    (testing "turn with leftover time continues"
+      (let [[db fx] (effects-of menu-db [::game-events/resume-game])]
+        (is (= turn (:game db)))
+        (is (nil? (:saved-game db)))
+        (is (= :game (:active-panel db)))
+        (is (= ["A" "B"] (get-in db [:room :teams])))
+        (is (= [::fx/start-interval ::fx/push-history ::fx/push-history] (map first fx)))
+        (is (= [:leave-game :game] (map second (rest fx))))))
+    (testing "timer finished. no timer"
+      (let [[db fx] (effects-of (assoc-in menu-db [:saved-game :turn-ends-at] now)
+                                [::game-events/resume-game])]
+        (is (= :interrupted (get-in db [:game :phase])))
+        (is (= [[::fx/push-history :leave-game] [::fx/push-history :game]] fx))))
+    (testing "nothing happens when no saved game"
+      (is (= [db/default-db []] (effects-of db/default-db [::game-events/resume-game]))))))
+
+(deftest leave-game-saves-game-test
+  (testing "resuming unfinished games"
+    (is (= (:game (game-db))
+           (:saved-game (dispatched (game-db) [::game-events/leave-game])))))
+  (testing "no resuming on finished games"
+    (is (nil? (:saved-game (dispatched (assoc-in (game-db) [:game :phase] :game-over)
+                                       [::game-events/leave-game]))))))
 
 (defn- last-guess-db
   "app-db has one syntagma left in last round's turn."

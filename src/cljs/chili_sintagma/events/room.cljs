@@ -151,6 +151,7 @@
                                      (shuffle (game/merge-combos combo-amount custom-combos combos)))]
          {:db (assoc db
                      :game new-game
+                     :saved-game nil
                      :active-panel :game)
           ;; Replace :room with :leave-game so Back button lands there instead
           :fx [[::fx/replace-history :leave-game]

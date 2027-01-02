@@ -4,6 +4,7 @@
 
 (rf/reg-sub ::active-panel :-> :active-panel)
 (rf/reg-sub ::server-version :-> :server-version)
+(rf/reg-sub ::saved-game? :-> (comp some? :saved-game))
 
 (rf/reg-sub
  ::different-version?

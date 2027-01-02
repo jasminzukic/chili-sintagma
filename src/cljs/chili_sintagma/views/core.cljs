@@ -2,6 +2,7 @@
   (:require
    [re-frame.core :as rf]
    [chili-sintagma.events.core :as events]
+   [chili-sintagma.events.game :as game-events]
    [chili-sintagma.subs.core :as subs]
    [chili-sintagma.version :refer [version]]
    [chili-sintagma.views.components :as components]
@@ -25,6 +26,12 @@
       {:on-click #(rf/dispatch [::events/reload-page])}
       "Reload"]]))
 
+(defn- resume-button []
+  (when @(rf/subscribe [::subs/saved-game?])
+    [:button.menu-btn.menu-btn--secondary
+     {:on-click #(rf/dispatch [::game-events/resume-game])}
+     "Resume game"]))
+
 (defn menu-panel []
   [:div.page.page--with-footer
    [components/title]
@@ -34,6 +41,7 @@
     [:button.menu-btn.menu-btn--primary
      {:on-click #(rf/dispatch [::events/open-panel :new-game])}
      "Start new game"]
+    [resume-button]
     [:button.menu-btn.menu-btn--secondary
      "Join game (SOON!)"]]
    [footer]])

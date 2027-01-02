@@ -56,10 +56,29 @@
      {})))
 
 (rf/reg-event-fx
+ ::resume-game
+ [(rf/inject-cofx ::fx/now)]
+ (fn [{:keys [db now]} _]
+   (if-let [saved-game (:saved-game db)]
+     (let [game (game/resume saved-game now)]
+       {:db (-> db
+                (assoc :game game
+                       :saved-game nil
+                       :active-panel :game)
+                (assoc-in [:room :teams] (mapv :name (:teams game))))
+        :fx [(timer-effect nil game)
+               ;; same as ::start-game, for Back to work the same
+             [::fx/push-history :leave-game]
+             [::fx/push-history :game]]})
+     {})))
+
+(rf/reg-event-fx
  ::leave-game
  (fn [{:keys [db]} _]
    {:db (-> db
             (assoc :game nil
+                   :saved-game (when-not (= :game-over (get-in db [:game :phase]))
+                                 (:game db))
                    :active-panel :menu
                    :room (assoc (:room db/default-db)
                                 :teams (get-in db [:room :teams])))

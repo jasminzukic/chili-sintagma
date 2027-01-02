@@ -4,14 +4,20 @@
             [day8.re-frame.http-fx]
             [chili-sintagma.config :as config]
             [chili-sintagma.db :as db]
-            [chili-sintagma.fx :as fx]))
+            [chili-sintagma.fx :as fx]
+            [chili-sintagma.saved-game :as saved-game]))
 
-(rf/reg-event-db
+(rf/reg-event-fx
  ::initialize-db
- (fn [_ _]
-   (if config/debug?
-     (merge-with merge db/default-db db/dev-db)
-     db/default-db)))
+ [(rf/inject-cofx ::fx/now)
+  (rf/inject-cofx ::fx/stored-item saved-game/storage-key)]
+ (fn [{:keys [now stored-item]} _]
+   (let [game (saved-game/usable-game stored-item now)
+         initial-db (if config/debug?
+                      (merge-with merge db/default-db db/dev-db)
+                      db/default-db)]
+     {:db (assoc initial-db :saved-game game)
+      :fx [(when-not game [::fx/remove-item saved-game/storage-key])]})))
 
 (rf/reg-event-fx
  ::check-version

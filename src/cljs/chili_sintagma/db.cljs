@@ -17,6 +17,7 @@
           :combos           []
           :combo-status     nil
           :combo-request-id 0}
+   :saved-game nil
    :game nil})
 
 (def dev-db

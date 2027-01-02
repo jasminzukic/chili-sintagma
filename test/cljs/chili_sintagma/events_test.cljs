@@ -13,7 +13,8 @@
             [chili-sintagma.helpers :as h :refer [combos room-db]]
             [chili-sintagma.limits :refer [limits]]
             [chili-sintagma.rounds :refer [rounds]]
-            [chili-sintagma.saved-game :as saved-game]))
+            [chili-sintagma.saved-game :as saved-game]
+            [chili-sintagma.version :refer [game-format-version]]))
 
 ;; in browser console, re-frame warns on every subscribe outside of a component
 ;; turn it off during tests
@@ -25,6 +26,8 @@
 
 (def ^:private now 1000)
 
+(def ^:private stored-item (atom nil))
+
 (def ^:private restore-handlers (atom nil))
 
 (defn- stub-effects
@@ -32,11 +35,13 @@
   []
   (reset! restore-handlers (rf/make-restore-fn))
   (reset! effects [])
+  (reset! stored-item nil)
   (doseq [fx-id [:http-xhrio :dispatch ::fx/start-interval ::fx/stop-interval ::fx/reload-page
                  ::fx/push-history ::fx/replace-history ::fx/go-history
                  ::fx/store-item ::fx/remove-item]]
     (rf/reg-fx fx-id (fn [value] (swap! effects conj [fx-id value]))))
-  (rf/reg-cofx ::fx/now #(assoc % :now now)))
+  (rf/reg-cofx ::fx/now #(assoc % :now now))
+  (rf/reg-cofx ::fx/stored-item (fn [cofx _] (assoc cofx :stored-item @stored-item))))
 
 (defn- restore-effects
   "Puts back the real handlers and app-db."
@@ -327,6 +332,21 @@
       (is (= (assoc (:room db/default-db) :teams ["A" "B"]) (:room db))))
     (testing "check for new version"
       (is (= [[:dispatch [::events/check-version]]] @effects)))))
+
+(deftest initialize-db-test
+    (let [game (assoc (:game (game-db)) :started-at now)]
+      (testing "saved game is resumable"
+        (reset! stored-item {:format game-format-version :game game})
+        (let [[db fx] (effects-of {} [::events/initialize-db])]
+          (is (= :menu (:active-panel db)))
+          (is (= game (:saved-game db)))
+          (is (= [] fx))))
+      (testing "unusable saved game is deleted"
+        (reset! stored-item {:format 0 :game game})
+        (let [[db fx] (effects-of {} [::events/initialize-db])]
+          (is (nil? (:saved-game db)))
+          (is (= [[::fx/remove-item saved-game/storage-key]] fx))))))
+
 
 (defn- last-guess-db
   "app-db has one syntagma left in last round's turn."

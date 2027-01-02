@@ -22,3 +22,15 @@
     (testing "remove finished game"
       (is (= [::fx/remove-item saved-game/storage-key]
              (saved-game/save-effect turn (assoc turn :phase :game-over)))))))
+
+(deftest usable-game-test
+  (let [game (game/new-game {:turn-duration 60 :started-at 1000} ["A" "B"] combos)
+        item {:format game-format-version :game game}
+        too-late (+ 1000 saved-game/max-age-ms)]
+    (testing "younger than 24 hours"
+      (is (= game (saved-game/usable-game item (dec too-late)))))
+    (testing "old game, older format, missing or improper format"
+      (is (nil? (saved-game/usable-game item too-late)))
+      (is (nil? (saved-game/usable-game (assoc item :format 0) 1000)))
+      (is (nil? (saved-game/usable-game nil 1000)))
+      (is (nil? (saved-game/usable-game "garbage" 1000))))))

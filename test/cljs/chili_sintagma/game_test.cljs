@@ -290,6 +290,16 @@
       (is (= game (game/resume game 1999999))
           "resuming more times doesn't change anything"))))
 
+(deftest continue-seconds-test
+  (testing "continue with 15 seconds or less"
+    (doseq [[now seconds] [[10000 15] [45000 15] [46000 14] [58000 2]]]
+      (let [game (-> (started-game)
+                     (game/act {:type :tick :now now})
+                     (game/resume 999999))]
+        (is (= seconds (:seconds-left game)))
+        (is (= (+ 1000000 (* 1000 seconds))
+               (:turn-ends-at (game/act game {:type :continue :now 1000000}))))))))
+
 (deftest interrupted-test
   (let [game (-> (started-game)
                  (game/act {:type :skip :now 1000})

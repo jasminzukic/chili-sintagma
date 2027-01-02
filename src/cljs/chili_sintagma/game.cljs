@@ -211,13 +211,11 @@
         (assoc :skip-used? true))
     game))
 
-;; how much time a team gets when time ran out while game was closed
-(def continue-seconds 15)
+;; most time a team gets when time ran out while game was closed
+(def max-continue-seconds 15)
 
 (defmethod apply-action [:interrupted :continue] [game {:keys [now]}]
-  (-> game
-      (assoc :seconds-left continue-seconds)
-      (start-clock now)))
+  (start-clock game now))
 
 (defmethod apply-action [:interrupted :pass] [game _]
   (end-turn game))
@@ -247,5 +245,6 @@
     (-> game
         (record-time now)
         (assoc :phase :interrupted
-               :seconds-left 0
-               :turn-ends-at nil))))
+               :turn-ends-at nil)
+        ;; to stop reload abuse that wins time (e.g. from 2s reload to 15s)
+        (update :seconds-left min max-continue-seconds))))

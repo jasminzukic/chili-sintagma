@@ -7,11 +7,10 @@
 (def max-age-ms (* 24 60 60 1000))
 
 (defn save-effect
-  "Saves game when it changes meaningfully. Removes it when it's over."
+  "Saves game when it changes. Removes it when it's over."
   [old-game new-game]
   (cond
-    ;; ignore if the only difference is time left
-    (= (dissoc old-game :seconds-left) (dissoc new-game :seconds-left))
+    (= old-game new-game)
     nil
 
     (= :game-over (:phase new-game))

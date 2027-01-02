@@ -15,10 +15,12 @@
     (testing "new game is saved. changed game is saved"
       (is (= (saved new-game) (saved-game/save-effect nil new-game)))
       (is (= (saved turn) (saved-game/save-effect new-game turn))))
-    (testing "time passing doesn't save game"
+    (testing "time is saved"
       (let [ticked (game/act turn {:type :tick :now 5000})]
         (is (= 55 (:seconds-left ticked)))
-        (is (nil? (saved-game/save-effect turn ticked)))))
+        (is (= (saved ticked) (saved-game/save-effect turn ticked)))))
+    (testing "unchanged game isn't saved"
+      (is (nil? (saved-game/save-effect turn turn))))
     (testing "remove finished game"
       (is (= [::fx/remove-item saved-game/storage-key]
              (saved-game/save-effect turn (assoc turn :phase :game-over)))))))
